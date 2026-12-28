@@ -166,6 +166,10 @@
     }
     if (s.media_root) {
       $("inputMediaRoot").value = s.media_root;
+    } else if ((s.total_videos || 0) === 0 && !state._firstRunPrompted) {
+      state._firstRunPrompted = true;
+      $("settingsModal").classList.remove("hidden");
+      toast("👋 欢迎！请先填写你存放视频的文件夹路径并点击「保存并扫描」", 5000);
     }
   }
 

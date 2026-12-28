@@ -272,7 +272,13 @@ def scan_library(media_root: str | None = None) -> dict:
     with SCAN_LOCK:
         t0 = time.perf_counter()
         cfg = load_config()
-        root_str = media_root or cfg.get("media_root", DEFAULT_CONFIG["media_root"])
+        root_str = (media_root if media_root is not None else cfg.get("media_root", "")).strip()
+        if not root_str:
+            return {
+                "ok": False,
+                "error": "尚未设置视频文件夹，请在页面右上角「⚙️ 设置」中填写你的本地视频目录路径并点击保存扫描。",
+                "media_root": "",
+            }
         root_path = Path(root_str)
 
         if not root_path.exists() or not root_path.is_dir():

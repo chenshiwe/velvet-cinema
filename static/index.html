@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velvet Cinema · 午夜私人放映厅</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Subtle ambient film grain & warm spotlight -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnToggleSidebar" class="icon-btn" title="展开/收起片库侧栏">☰</button>
+      <div class="brand" id="btnBrandHome" title="回到首页">
+        <span class="brand-dot"></span>
+        <div class="brand-text">
+          <span class="brand-en">VELVET CINEMA</span>
+          <span class="brand-zh">午夜私人放映厅</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="text" placeholder="搜索片名、作者、笔记… (按 / 聚焦)" autocomplete="off" />
+        <button id="btnClearSearch" class="clear-btn hidden" title="清空搜索">×</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btnOpenReels" class="btn-ghost" title="全屏上下滚轮沉浸刷片 (快捷键 S)">
+        <span>📱</span>
+        <span class="hide-sm">沉浸刷片</span>
+      </button>
+      <button id="btnOpenWall" class="btn-ghost" title="2×2 / 3×2 多屏氛围电视墙">
+        <span>📺</span>
+        <span class="hide-md">电视墙</span>
+      </button>
+      <button id="btnOpenTournament" class="btn-ghost" title="今夜 8强/16强 PK 淘汰赛选片">
+        <span>🏆</span>
+        <span class="hide-md">PK选片</span>
+      </button>
+      <button id="btnOpenBlindbox" class="btn-gold-glow" title="今夜盲盒抽片 (快捷键 R)">
+        <span>🎟️</span>
+        <span>今夜盲盒</span>
+      </button>
+      <button id="btnToggleQueue" class="btn-ghost" title="今晚片单">
+        <span>🎞️</span>
+        <span class="hide-sm">片单</span>
+        <span id="queueBadge" class="badge hidden">0</span>
+      </button>
+      <button id="btnLanQuick" class="icon-btn" title="手机局域网扫码观看">📲</button>
+      <button id="btnAmbientMode" class="icon-btn" title="切换放映厅微光模式">🕯️</button>
+      <button id="btnPrivacyVeil" class="icon-btn" title="一键隐身/老板键 (快捷键 H)">🌙</button>
+      <button id="btnOpenSettings" class="icon-btn" title="片库管理、封面预热与局域网">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="layout" id="appLayout">
+    <!-- Left Curated Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">策展片单</div>
+        <nav class="shelf-nav" id="shelfNav">
+          <button class="shelf-item active" data-filter="all">
+            <span class="shelf-icon">🎬</span>
+            <span class="shelf-name">全部藏片</span>
+            <span class="shelf-count" id="cntAll">0</span>
+          </button>
+          <button class="shelf-item" data-filter="unwatched">
+            <span class="shelf-icon">✨</span>
+            <span class="shelf-name">尘封未看</span>
+            <span class="shelf-count" id="cntUnwatched">0</span>
+          </button>
+          <button class="shelf-item" data-filter="dusty">
+            <span class="shelf-icon">🕰️</span>
+            <span class="shelf-name">久别待重温</span>
+            <span class="shelf-count" id="cntDusty">·</span>
+          </button>
+          <button class="shelf-item" data-filter="favorites">
+            <span class="shelf-icon">❤️</span>
+            <span class="shelf-name">私藏心头好</span>
+            <span class="shelf-count" id="cntFavorites">0</span>
+          </button>
+          <button class="shelf-item" data-filter="rated">
+            <span class="shelf-icon">★</span>
+            <span class="shelf-name">高分佳作</span>
+            <span class="shelf-count" id="cntRated">0</span>
+          </button>
+          <button class="shelf-item" data-filter="journal">
+            <span class="shelf-icon">📝</span>
+            <span class="shelf-name">观影手账</span>
+            <span class="shelf-count" id="cntJournal">0</span>
+          </button>
+          <button class="shelf-item" data-filter="recent">
+            <span class="shelf-icon">↺</span>
+            <span class="shelf-name">最近放映</span>
+            <span class="shelf-count" id="cntRecent">·</span>
+          </button>
+          <button class="shelf-item" id="btnCreatorsWallNav">
+            <span class="shelf-icon">🧩</span>
+            <span class="shelf-name">作者 4 宫格墙</span>
+            <span class="shelf-count" id="cntCreators">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">氛围标签</span>
+          <button id="btnAddTagSidebar" class="mini-link">+ 新建</button>
+        </div>
+        <div class="tag-cloud" id="sidebarTagList"></div>
+      </div>
+
+      <div class="sidebar-section sidebar-collections">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">作者与分类 (<span id="collectionTotal">0</span>)</span>
+          <select id="collectionSort" class="mini-select" title="合集排序">
+            <option value="code">按编号</option>
+            <option value="count">按片数</option>
+            <option value="unwatched">未看最多</option>
+            <option value="watched">已看最多</option>
+            <option value="name">按名称</option>
+          </select>
+        </div>
+        <input id="collectionSearch" class="mini-search" type="text" placeholder="快速筛选文件夹…" />
+        <div class="collection-list" id="collectionList"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content Gallery -->
+    <main class="main-stage">
+      <!-- Ritual Hero Banner (visible on home view) -->
+      <section class="hero-lounge" id="heroLounge">
+        <div class="hero-copy">
+          <div class="hero-kicker">PRIVATE SCREENING ROOM · 私人放映室</div>
+          <h1 class="hero-title" id="heroGreeting">今夜微醺，准备放哪一场？</h1>
+          <p class="hero-stats" id="heroStats">正在读取片库档案…</p>
+        </div>
+        <div class="hero-rituals">
+          <button class="ritual-card" data-blindbox-mode="dusty">
+            <div class="ritual-icon">✨</div>
+            <div class="ritual-body">
+              <div class="ritual-name">唤醒尘封未看</div>
+              <div class="ritual-desc">随机拆封一部从未点开过的宝藏</div>
+            </div>
+          </button>
+          <button class="ritual-card" id="btnHeroReels">
+            <div class="ritual-icon">📱</div>
+            <div class="ritual-body">
+              <div class="ritual-name">全屏沉浸刷片</div>
+              <div class="ritual-desc">滚轮上下丝滑切片，随手收藏打星</div>
+            </div>
+          </button>
+          <button class="ritual-card" id="btnHeroTournament">
+            <div class="ritual-icon">🏆</div>
+            <div class="ritual-body">
+              <div class="ritual-name">今夜 8 强 PK 赛</div>
+              <div class="ritual-desc">两两同屏动态预览，票选今晚冠军</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recently Watched Strip (hidden if empty) -->
+      <section class="recent-strip hidden" id="recentStrip">
+        <div class="strip-header">
+          <span class="strip-title">↺ 最近放映 · 接着回味</span>
+        </div>
+        <div class="strip-row" id="recentStripRow"></div>
+      </section>
+
+      <!-- Active View Toolbar -->
+      <section class="stage-toolbar">
+        <div class="stage-heading">
+          <h2 id="stageTitle">全部藏片</h2>
+          <span id="stageSub" class="stage-sub">0 部影片</span>
+          <button id="btnClearFilters" class="chip-clear hidden">重置筛选 ×</button>
+        </div>
+
+        <div class="stage-controls">
+          <button id="btnScopedReels" class="btn-subtle" title="以当前范围开启沉浸刷片">
+            📱 刷当前列表
+          </button>
+          <button id="btnScopedWall" class="btn-subtle" title="把当前范围铺满多屏电视墙">
+            📺 铺电视墙
+          </button>
+          <button id="btnScopedBlindbox" class="btn-subtle" title="仅在当前列表/作者范围内抽一张盲盒票">
+            🎟️ 当前范围抽片
+          </button>
+          <button id="btnShuffle" class="btn-subtle" title="打乱顺序随缘逛片">
+            🔀 随缘洗牌
+          </button>
+          <select id="sortSelect" class="control-select" title="排序方式">
+            <option value="folder">按文件夹顺序</option>
+            <option value="newest_placed">📅 入库时间最新</option>
+            <option value="oldest_placed">📅 入库时间最早</option>
+            <option value="random">随缘乱序</option>
+            <option value="dusty">尘封最久优先</option>
+            <option value="last_watched">最近看过</option>
+            <option value="most_watched">观看次数最多</option>
+            <option value="rating">评分最高</option>
+            <option value="size_desc">文件体积最大</option>
+            <option value="newest_file">原文件修改最新</option>
+          </select>
+          <label class="toggle-pill" title="鼠标悬停在封面上时自动静音动态预览，横向移动可快速扫片">
+            <input type="checkbox" id="chkHoverPreview" checked />
+            <span>悬停预览</span>
+          </label>
+          <button id="btnDensity" class="icon-btn small" title="切换海报墙密度">⊞</button>
+        </div>
+      </section>
+
+      <!-- Date Range & Custom Calendar Filter Strip -->
+      <section class="date-filter-bar" id="dateFilterBar">
+        <div class="date-pills" id="dateRangePills">
+          <span class="date-bar-label">📅 入库时间</span>
+          <button class="date-pill active" data-range="">全部时间</button>
+          <button class="date-pill" data-range="1d">最近 1 天</button>
+          <button class="date-pill" data-range="7d">最近 1 周</button>
+          <button class="date-pill" data-range="30d">最近 1 个月</button>
+          <button class="date-pill" data-range="90d">最近 3 个月</button>
+          <button class="date-pill" data-range="365d">最近 1 年</button>
+        </div>
+        <div class="date-custom-group">
+          <select id="monthSelect" class="control-select compact-sel" title="按具体入库年月筛选">
+            <option value="">按具体月份…</option>
+          </select>
+          <div class="date-range-inputs" title="选择自定义起止日期（仅选开始或结束也可）">
+            <input id="inputDateFrom" type="date" class="date-input" aria-label="开始日期" />
+            <span class="date-sep">至</span>
+            <input id="inputDateTo" type="date" class="date-input" aria-label="结束日期" />
+            <button id="btnClearDateCustom" class="clear-btn hidden" title="清空日期范围">×</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Poster Grid -->
+      <section class="video-grid" id="videoGrid"></section>
+
+      <!-- Creators 4-Panel Mosaic Wall (hidden by default) -->
+      <section class="creators-stage hidden" id="creatorsStage">
+        <div class="creators-toolbar">
+          <div>
+            <h2>🧩 作者与分类 · 4 宫格海报墙</h2>
+            <p class="stage-sub" id="creatorsWallSub">浏览全部作者合集，点任意卡片进入或直接开刷</p>
+          </div>
+          <div class="creators-controls">
+            <input id="creatorsWallSearch" class="mini-search" type="text" placeholder="搜索作者或类型名…" style="width:210px" />
+            <select id="creatorsWallSort" class="control-select">
+              <option value="code">按编号顺序</option>
+              <option value="count">影片数最多</option>
+              <option value="unwatched">未看最多</option>
+              <option value="watched">已看最多</option>
+              <option value="name">按名称排序</option>
+            </select>
+            <button id="btnBackToVideos" class="btn-subtle">← 返回影片墙</button>
+          </div>
+        </div>
+        <div class="creators-grid" id="creatorsGrid"></div>
+      </section>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">🎞️</div>
+        <div class="empty-title">这一格片架暂时空空如也</div>
+        <div class="empty-desc">换个筛选条件，或者点右上角「今夜盲盒」随缘挑一部吧</div>
+      </div>
+
+      <!-- Pagination -->
+      <nav class="pagination" id="pagination"></nav>
+    </main>
+  </div>
+
+  <!-- Tonight's Queue Drawer -->
+  <aside class="queue-drawer" id="queueDrawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">🎞️ 今晚放映片单</div>
+        <div class="drawer-sub">播完一部自动衔接下一场</div>
+      </div>
+      <div class="drawer-actions">
+        <button id="btnClearQueue" class="mini-link">清空</button>
+        <button id="btnCloseQueue" class="icon-btn small">×</button>
+      </div>
+    </div>
+    <div class="queue-list" id="queueList"></div>
+    <div class="drawer-footer">
+      <button id="btnPlayQueue" class="btn-gold-glow full">▶ 按顺序开始放映</button>
+    </div>
+  </aside>
+
+  <!-- Blind-Box Vintage Cinema Ticket Modal -->
+  <div class="modal-backdrop hidden" id="blindboxModal">
+    <div class="blindbox-dialog">
+      <button class="modal-close" id="btnCloseBlindbox" title="关闭">×</button>
+
+      <div class="blindbox-head">
+        <div class="blindbox-kicker">MIDNIGHT BOX OFFICE · 今夜盲盒</div>
+        <div class="blindbox-modes" id="blindboxModes">
+          <button class="mode-pill active" data-mode="dusty">✨ 尘封未看</button>
+          <button class="mode-pill" data-mode="random">🎲 全库随缘</button>
+          <button class="mode-pill" data-mode="revisit">❤️ 心头重温</button>
+          <button class="mode-pill" data-mode="long_ago">🕰️ 久未重温</button>
+        </div>
+        <label class="scope-check" id="blindboxScopeWrap">
+          <input type="checkbox" id="chkBlindboxScoped" />
+          <span id="blindboxScopeLabel">仅在当前合集/标签内抽取</span>
+        </label>
+      </div>
+
+      <!-- Suspense Reel Animation -->
+      <div class="reel-stage hidden" id="reelStage">
+        <div class="reel-spinner">
+          <div class="reel-ring"></div>
+          <div class="reel-center">🎞️</div>
+        </div>
+        <div class="reel-caption">放映机正在胶片库中为你挑选今夜特映…</div>
+      </div>
+
+      <!-- Vintage Perforated Cinema Ticket -->
+      <div class="ticket-wrap" id="ticketWrap">
+        <div class="cinema-ticket" id="cinemaTicket">
+          <div class="ticket-top">
+            <div class="ticket-meta-bar">
+              <span class="ticket-brand">VELVET CINEMA · PRIVATE SCREENING</span>
+              <span class="ticket-no" id="ticketNo">VC-000000</span>
+            </div>
+            <div class="ticket-ribbon" id="ticketRibbon">✨ 首次启封 · 未拆封珍藏</div>
+
+            <div class="ticket-poster-box">
+              <img id="ticketPoster" src="" alt="封面" />
+              <div class="poster-corners" aria-hidden="true"></div>
+              <span class="ticket-duration" id="ticketDuration">00:00</span>
+            </div>
+
+            <div class="ticket-info">
+              <div class="ticket-collection" id="ticketCollection">001 · 作者名</div>
+              <h3 class="ticket-title" id="ticketTitle">正在出票…</h3>
+              <div class="ticket-specs" id="ticketSpecs"></div>
+              <blockquote class="ticket-note hidden" id="ticketNote"></blockquote>
+            </div>
+          </div>
+
+          <div class="ticket-perforation">
+            <span class="perf-notch left"></span>
+            <span class="perf-line"></span>
+            <span class="perf-scissor">✂ 检票撕口</span>
+            <span class="perf-line"></span>
+            <span class="perf-notch right"></span>
+          </div>
+
+          <div class="ticket-stub">
+            <div class="stub-meta">
+              <span id="ticketTime">2026.12.28 · 22:00</span>
+              <span>ADMIT ONE · 私人专场</span>
+            </div>
+            <div class="stub-actions">
+              <button id="btnTicketPlay" class="btn-gold-glow large">🎟️ 撕票入场 · 立即放映</button>
+              <div class="stub-secondary">
+                <button id="btnTicketRedraw" class="btn-ghost">🔄 换一张票</button>
+                <button id="btnTicketQueue" class="btn-ghost">➕ 加入今晚片单</button>
+                <button id="btnTicketExternal" class="btn-ghost">🖥️ 本机播放器</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Immersive Screening Room + Personal Journal Modal -->
+  <div class="modal-backdrop hidden" id="playerModal">
+    <div class="screening-room">
+      <!-- Left: Video Theater -->
+      <div class="theater-pane">
+        <div class="theater-topbar">
+          <div class="theater-crumbs">
+            <button id="playerCollectionLink" class="crumb-pill">合集名</button>
+            <span id="playerTitleBar" class="theater-title-bar">片名</span>
+          </div>
+          <div class="theater-top-actions">
+            <button id="btnPlayerPrev" class="icon-btn small" title="上一部">⏮</button>
+            <button id="btnPlayerNext" class="icon-btn small" title="下一部">⏭</button>
+            <button id="btnPlayerRandomNext" class="btn-subtle small" title="随机下一部">🎲 随机换片</button>
+            <button id="btnClosePlayer" class="icon-btn small" title="退出放映室 (Esc)">×</button>
+          </div>
+        </div>
+
+        <div class="video-stage" id="videoStage">
+          <canvas id="ambilightCanvas" class="ambilight-canvas" width="32" height="18" aria-hidden="true"></canvas>
+          <div class="video-viewport" id="videoViewport">
+            <video id="mainVideo" controls playsinline preload="metadata"></video>
+          </div>
+          <div id="videoToast" class="video-toast hidden"></div>
+
+          <!-- Video Enhancer & Zoom Studio Popover -->
+          <div class="enhancer-popover hidden" id="enhancerPopover">
+            <div class="enhancer-head">
+              <span>🎨 画质增强 & 画面缩放</span>
+              <button id="btnResetEnhancer" class="mini-link">全部复原</button>
+            </div>
+            <div class="enhancer-presets" id="enhancerPresets">
+              <button class="preset-btn active" data-preset="normal">原画</button>
+              <button class="preset-btn" data-preset="bright">暗部提亮</button>
+              <button class="preset-btn" data-preset="cinema">胶片暖调</button>
+              <button class="preset-btn" data-preset="vivid">鲜艳清晰</button>
+            </div>
+            <div class="slider-row">
+              <span>亮度</span>
+              <input id="rngBrightness" type="range" min="0.6" max="1.6" step="0.05" value="1" />
+              <span class="slider-val" id="valBrightness">1.00</span>
+            </div>
+            <div class="slider-row">
+              <span>对比度</span>
+              <input id="rngContrast" type="range" min="0.7" max="1.5" step="0.05" value="1" />
+              <span class="slider-val" id="valContrast">1.00</span>
+            </div>
+            <div class="slider-row">
+              <span>饱和度</span>
+              <input id="rngSaturate" type="range" min="0.5" max="1.7" step="0.05" value="1" />
+              <span class="slider-val" id="valSaturate">1.00</span>
+            </div>
+            <div class="slider-row">
+              <span>🔍 缩放</span>
+              <input id="rngZoom" type="range" min="1" max="3" step="0.1" value="1" />
+              <span class="slider-val" id="valZoom">1.0x</span>
+            </div>
+            <div class="enhancer-toggles">
+              <button id="btnMirrorVideo" class="btn-subtle small">⇄ 镜像翻转</button>
+              <button id="btnCoverFill" class="btn-subtle small">⛶ 铺满裁切</button>
+            </div>
+            <div class="mini-muted" style="margin-top:4px">提示：放大后按住画面可拖拽平移，Ctrl+滚轮可缩放，双击复原</div>
+          </div>
+        </div>
+
+        <div class="theater-controls">
+          <div class="control-group">
+            <span class="speed-label">倍速</span>
+            <div class="speed-pills" id="speedPills">
+              <button data-rate="0.75">0.75x</button>
+              <button data-rate="1" class="active">1x</button>
+              <button data-rate="1.25">1.25x</button>
+              <button data-rate="1.5">1.5x</button>
+              <button data-rate="2">2x</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <button id="btnToggleAmbilight" class="btn-subtle small active" title="实时采集视频边缘色彩，营造影院流光背光">
+              🌈 流光背光
+            </button>
+            <button id="btnToggleEnhancer" class="btn-subtle small" title="画质提亮、胶片滤镜、局部缩放与镜像">
+              🎨 画质/缩放
+            </button>
+            <button id="btnQuickBookmark" class="btn-subtle small" title="标记当前播放时间为高能时刻 (快捷键 B)">
+              ⚡ 标高能 (B)
+            </button>
+            <button id="btnCaptureThumb" class="btn-subtle small" title="把当前暂停或播放的画面定格成封面海报">
+              🖼️ 设为封面
+            </button>
+            <button id="btnRandomThumb" class="btn-subtle small" title="随机重新抽取一帧封面">
+              🔀 随机封面
+            </button>
+            <button id="btnOpenExternal" class="btn-subtle small" title="使用 Windows 默认播放器打开">
+              🖥️ 本机播放
+            </button>
+            <button id="btnRevealFile" class="btn-subtle small" title="在资源管理器中定位原文件">
+              📂 定位文件
+            </button>
+            <button id="btnDeleteVideoPlayer" class="btn-subtle small danger" title="从硬盘文件夹中删除这部视频">
+              🗑️ 删除
+            </button>
+          </div>
+        </div>
+
+        <div class="shortcut-hint">
+          快捷键：空格 播放/暂停 · ← / → 快退快进 5 秒 · B 标记当前高能点 · F 全屏 · H 一键隐身 · Esc 退出
+        </div>
+      </div>
+
+      <!-- Right: Personal Screening Journal -->
+      <aside class="journal-pane">
+        <div class="journal-header">
+          <h3 id="journalTitle" class="journal-title">影片标题</h3>
+          <div id="journalMeta" class="journal-meta"></div>
+        </div>
+
+        <!-- Watch History & Actions -->
+        <div class="journal-card watch-card">
+          <div class="watch-stat">
+            <div class="watch-count-line" id="journalWatchLine">尚未启封</div>
+            <div class="watch-last-line" id="journalLastLine">观影超过 8 秒后自动记录一次</div>
+          </div>
+          <div class="watch-btns">
+            <button id="btnRecordWatch" class="btn-subtle small" title="手动记一次观影">+1 观影</button>
+            <button id="btnPlayerFav" class="fav-btn" title="收藏 / 取消收藏">♡</button>
+          </div>
+        </div>
+
+        <!-- Star Rating -->
+        <div class="journal-block">
+          <div class="block-label">私密星级</div>
+          <div class="star-row" id="starRow">
+            <button class="star-btn" data-star="1">★</button>
+            <button class="star-btn" data-star="2">★</button>
+            <button class="star-btn" data-star="3">★</button>
+            <button class="star-btn" data-star="4">★</button>
+            <button class="star-btn" data-star="5">★</button>
+            <span class="star-hint" id="starHint">未评分</span>
+          </div>
+        </div>
+
+        <!-- Mood Tags -->
+        <div class="journal-block">
+          <div class="block-label-row">
+            <span class="block-label">氛围标签</span>
+            <button id="btnAddTagInPlayer" class="mini-link">+ 新建标签</button>
+          </div>
+          <div class="journal-tags" id="journalTags"></div>
+        </div>
+
+        <!-- High-Energy Timestamps / Bookmarks -->
+        <div class="journal-block">
+          <div class="block-label-row">
+            <span class="block-label">⚡ 高能时间点</span>
+            <span class="mini-muted">点击即可精准跳转</span>
+          </div>
+          <div class="bm-input-row">
+            <span class="bm-time-preview" id="bmTimePreview">00:00</span>
+            <input id="bmLabelInput" type="text" placeholder="记录这一刻（如：名场面、转场绝了）" />
+            <button id="btnSaveBookmark" class="btn-gold-sm">记下</button>
+          </div>
+          <div class="bookmark-list" id="bookmarkList"></div>
+        </div>
+
+        <!-- Personal Note -->
+        <div class="journal-block grow">
+          <div class="block-label-row">
+            <span class="block-label">📝 私人观影随笔</span>
+            <span id="noteSaveStatus" class="mini-muted">自动保存</span>
+          </div>
+          <textarea
+            id="journalNote"
+            class="journal-textarea"
+            placeholder="写一句只有自己看懂的短评或印象吧… 下次盲盒抽到它时，会悄悄印在电影票上。"
+          ></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Settings & Library Manager Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="settings-dialog">
+      <div class="settings-header">
+        <h3>⚙️ 放映厅片库管理</h3>
+        <button class="icon-btn small" id="btnCloseSettings">×</button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-group">
+          <label class="setting-label">媒体片库根目录（严格只读，不改动原文件）</label>
+          <div class="setting-row">
+            <input id="inputMediaRoot" type="text" placeholder="例如 D:\Videos" />
+            <button id="btnSaveRootAndScan" class="btn-gold-sm">保存并扫描</button>
+          </div>
+          <div class="setting-hint" id="scanInfoText">上次扫描：--</div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">增量同步片库</label>
+          <p class="setting-desc">片库目录新增或整理了文件夹？点这里快速刷新目录索引，所有历史观影手账与星级都会完整保留。</p>
+          <button id="btnRescanNow" class="btn-ghost">🔄 立即扫描新影片</button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <label class="setting-label">📲 手机局域网躺看模式（默认关闭，保护隐私）</label>
+            <label class="switch-toggle">
+              <input type="checkbox" id="chkLanEnabled" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <p class="setting-desc">开启后仅在当前 Wi-Fi 局域网开放独立端口并生成 4 位访问口令，手机扫码即可在床上逛片和刷片（关闭立即断开端口）。</p>
+          <div class="lan-panel hidden" id="lanPanel">
+            <div class="lan-qr-box" id="lanQrBox"></div>
+            <div class="lan-info">
+              <div class="lan-pin-row">
+                <span>临时口令：</span>
+                <strong id="lanPinText" class="lan-pin">----</strong>
+                <button id="btnLanNewPin" class="mini-link">换一个</button>
+              </div>
+              <div class="setting-row" style="margin:6px 0">
+                <select id="lanIpSelect" class="control-select" title="如开着代理/虚拟机，请切换为 192.168 开头的真实 Wi-Fi IP"></select>
+              </div>
+              <div class="lan-url" id="lanUrlText"></div>
+              <div class="lan-diag" id="lanDiagText" style="margin-top:7px;font-size:11.5px;line-height:1.45"></div>
+              <div style="margin-top:6px">
+                <button id="btnLanRecheck" class="mini-link">🔄 重新检测连通性</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">封面海报后台预热</label>
+          <p class="setting-desc">平时浏览到哪就会自动秒截哪一页的封面。如果你想提前把封面全部缓存好，可以开启后台温和预热。</p>
+          <div class="prewarm-status" id="prewarmStatusBox">已缓存封面：0 / 0</div>
+          <div class="prewarm-bar-wrap hidden" id="prewarmBarWrap">
+            <div class="prewarm-bar" id="prewarmBar"></div>
+          </div>
+          <div class="setting-row">
+            <button id="btnPrewarmCurrent" class="btn-ghost">预热当前合集</button>
+            <button id="btnPrewarmAll" class="btn-ghost">预热全部片库</button>
+            <button id="btnPrewarmStop" class="btn-subtle hidden">暂停预热</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Fullscreen Immersive Reels Overlay (TikTok / StashReels Style)
+       ====================================================================== -->
+  <div class="reels-overlay hidden" id="reelsOverlay">
+    <canvas id="reelsAmbilight" class="ambilight-canvas reels-glow" width="32" height="18" aria-hidden="true"></canvas>
+
+    <div class="reels-topbar">
+      <div class="reels-modes" id="reelsModes">
+        <button class="mode-pill active" data-mode="dusty">✨ 尘封未看</button>
+        <button class="mode-pill" data-mode="random">🎲 全库随缘</button>
+        <button class="mode-pill" data-mode="favorites">❤️ 心头好</button>
+        <button class="mode-pill hidden" id="reelsScopedPill" data-mode="scoped">📂 当前合集</button>
+      </div>
+      <div class="reels-top-right">
+        <span class="reels-counter" id="reelsCounter">1 / 20</span>
+        <button id="btnCloseReels" class="icon-btn" title="退出沉浸刷片 (Esc)">×</button>
+      </div>
+    </div>
+
+    <div class="reels-stage" id="reelsStage">
+      <video id="reelsVideo" playsinline autoplay loop></video>
+      <div class="reels-pause-badge hidden" id="reelsPauseBadge">▶</div>
+    </div>
+
+    <!-- Left Floating Creator Profile & Quick Jump Card -->
+    <aside class="reels-creator-card" id="reelsCreatorCard">
+      <div class="rc-top-bar">
+        <span class="rc-bar-label">👤 作者信息</span>
+        <div class="rc-bar-controls">
+          <label class="rc-opacity-ctrl" title="调节作者信息栏透明度">
+            <span id="rcOpacityVal">85%</span>
+            <input id="rngRcOpacity" type="range" min="10" max="100" step="5" value="85" />
+          </label>
+          <button id="btnRcHide" class="rc-hide-btn" title="隐藏作者信息栏 (快捷键 I)">隐藏</button>
+        </div>
+      </div>
+      <div class="rc-header">
+        <span class="col-code" id="rcCode">001</span>
+        <div class="rc-name-wrap">
+          <div class="rc-name" id="rcName">作者名</div>
+          <div class="rc-sub" id="rcSub">收录 0 部作品 · 0 MB</div>
+        </div>
+      </div>
+      <div class="rc-progress-wrap">
+        <div class="rc-progress-row">
+          <span id="rcWatchedText">已拆封 0 / 0</span>
+          <span id="rcPctText">0%</span>
+        </div>
+        <div class="col-progress"><div class="col-progress-fill" id="rcProgressFill" style="width:0%"></div></div>
+      </div>
+      <div class="rc-film-meta" id="rcFilmMeta"></div>
+      <div class="rc-note hidden" id="rcNote"></div>
+      <div class="rc-actions">
+        <button class="rc-btn primary" id="btnReelGoCollection" title="退出刷片并跳转到该作者的作品合集页">
+          📂 进合集页
+        </button>
+        <button class="rc-btn" id="btnReelOnlyCreator" title="不退出刷片，立即只刷这位作者的作品">
+          📱 只刷TA
+        </button>
+        <button class="rc-btn icon-only" id="btnReelOpenFolder" title="弹出文件位置并置顶打开资源管理器">
+          🗂️
+        </button>
+      </div>
+    </aside>
+
+    <!-- Compact Restore Pill when Creator Card is Hidden -->
+    <button class="rc-restore-pill hidden" id="btnRcShow" title="展开作者信息栏 (快捷键 I)">
+      👤 显示作者栏
+    </button>
+
+    <div class="reels-side-actions">
+      <button class="reel-act-btn" id="btnReelPrev" title="上一部 (↑)">
+        <span>▲</span><small>上一部</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelFav" title="收藏 (L)">
+        <span id="reelFavIcon">♡</span><small>收藏</small>
+      </button>
+      <div class="reel-star-pop">
+        <button class="reel-act-btn" id="btnReelStar" title="快捷打星 (按 1-5 键)">
+          <span id="reelStarIcon">★</span><small id="reelStarText">打星</small>
+        </button>
+        <div class="reel-star-drawer" id="reelStarDrawer">
+          <button data-s="1">1★</button>
+          <button data-s="2">2★</button>
+          <button data-s="3">3★</button>
+          <button data-s="4">4★</button>
+          <button data-s="5">5★</button>
+        </div>
+      </div>
+      <button class="reel-act-btn" id="btnReelQueue" title="加入今晚片单">
+        <span>🎞️</span><small>片单</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelLoop" title="切换单片循环 / 播完自动下一部">
+        <span id="reelLoopIcon">🔁</span><small id="reelLoopText">循环</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelMute" title="静音 / 取消静音 (M)">
+        <span id="reelMuteIcon">🔊</span><small>声音</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelFit" title="切换无黑边铺满全屏 / 完整比例 (快捷键 Z)">
+        <span id="reelFitIcon">📐</span><small id="reelFitText">完整</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelFullscreen" title="进入 / 退出整屏全屏 (快捷键 F)">
+        <span id="reelFsIcon">⛶</span><small id="reelFsText">全屏</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelJournal" title="在完整放映室打开并写手账">
+        <span>📝</span><small>手账</small>
+      </button>
+      <button class="reel-act-btn danger" id="btnReelDelete" title="从硬盘文件夹中删除这部视频">
+        <span>🗑️</span><small>删除</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelNext" title="下一部 (↓)">
+        <span>▼</span><small>下一部</small>
+      </button>
+    </div>
+
+    <div class="reels-bottom-hud">
+      <div class="reels-meta">
+        <span class="reels-col-badge" id="reelsColBadge">合集</span>
+        <span class="reels-status-badge" id="reelsStatusBadge">✦ 未拆封</span>
+      </div>
+      <div class="reels-title" id="reelsTitle">正在载入片单…</div>
+      <div class="reels-progress-wrap" id="reelsProgressWrap" title="点击或拖动跳转进度">
+        <div class="reels-progress-fill" id="reelsProgressFill"></div>
+      </div>
+      <div class="reels-foot-row">
+        <span id="reelsTimeText">00:00 / 00:00</span>
+        <span class="hide-sm">滚轮 / ↑↓ 切换 · F 全屏 · Z 铺满去黑边 · I 显隐作者栏 · L 收藏 · 1-5 打星 · Esc 退出</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Multi-Screen Ambient Video Wall Modal (2x2 / 3x2)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="wallModal">
+    <div class="wall-shell">
+      <div class="wall-topbar">
+        <div class="wall-title-group">
+          <span class="wall-title">📺 多屏氛围电视墙</span>
+          <div class="wall-layout-pills" id="wallLayoutPills">
+            <button class="mode-pill active" data-count="4">2×2 四屏</button>
+            <button class="mode-pill" data-count="6">3×2 六屏</button>
+          </div>
+          <div class="wall-mode-pills" id="wallModePills">
+            <button class="mode-pill active" data-mode="random">🎲 随机</button>
+            <button class="mode-pill" data-mode="dusty">✨ 未看</button>
+            <button class="mode-pill" data-mode="favorites">❤️ 精选</button>
+            <button class="mode-pill hidden" id="wallScopedPill" data-mode="scoped">📂 当前合集</button>
+          </div>
+        </div>
+        <div class="wall-actions">
+          <button id="btnWallRefreshAll" class="btn-gold-sm">🔀 全部换一批</button>
+          <button id="btnWallMuteAll" class="btn-subtle small">🔇 全部静音</button>
+          <button id="btnCloseWall" class="icon-btn small" title="关闭电视墙">×</button>
+        </div>
+      </div>
+      <div class="wall-grid cols-2" id="wallGrid"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Midnight Tournament PK Modal (8-Contender / 16-Contender Bracket)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="tournamentModal">
+    <div class="tournament-dialog">
+      <button class="modal-close" id="btnCloseTournament" title="关闭">×</button>
+
+      <!-- Setup View -->
+      <div class="tour-setup" id="tourSetup">
+        <div class="blindbox-kicker">MIDNIGHT TOURNAMENT · 今夜选片淘汰赛</div>
+        <h2 class="tour-heading">两两同屏对决，决出今夜冠军特映</h2>
+        <p class="tour-sub">随机抽出候选影片同屏动态预览，凭第一眼心动投票晋级，专治深度选择困难。</p>
+
+        <div class="tour-options">
+          <div class="tour-opt-group">
+            <div class="block-label">赛制规模</div>
+            <div class="blindbox-modes" id="tourSizePills">
+              <button class="mode-pill active" data-size="8">🏆 8 强淘汰赛（7 场快速决胜）</button>
+              <button class="mode-pill" data-size="16">🔥 16 强锦标赛（15 场深度选片）</button>
+            </div>
+          </div>
+          <div class="tour-opt-group">
+            <div class="block-label">参赛片池</div>
+            <div class="blindbox-modes" id="tourPoolPills">
+              <button class="mode-pill active" data-pool="dusty">✨ 尘封未看</button>
+              <button class="mode-pill" data-pool="random">🎲 全库随缘</button>
+              <button class="mode-pill" data-pool="favorites">❤️ 心头好争霸</button>
+              <button class="mode-pill hidden" id="tourScopedPill" data-pool="scoped">📂 当前合集</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartTournament" class="btn-gold-glow large" style="max-width:320px;margin:16px auto 0">
+          ⚔️ 开始抽签对决
+        </button>
+      </div>
+
+      <!-- Active VS Arena -->
+      <div class="tour-arena hidden" id="tourArena">
+        <div class="tour-arena-head">
+          <span class="tour-round-badge" id="tourRoundBadge">八强赛 · 第 1 / 4 场</span>
+          <span class="mini-muted">快捷键：← 选左侧晋级 · → 选右侧晋级</span>
+        </div>
+        <div class="vs-grid">
+          <div class="vs-card" id="vsLeft">
+            <div class="vs-media">
+              <video id="vsVideoLeft" muted playsinline autoplay loop></video>
+              <button class="vs-sound-btn" data-side="left" title="试听声音">🔇</button>
+              <span class="vs-dur" id="vsDurLeft">00:00</span>
+            </div>
+            <div class="vs-info">
+              <div class="vs-col" id="vsColLeft">合集</div>
+              <div class="vs-title" id="vsTitleLeft">片名</div>
+            </div>
+            <button class="btn-gold-glow full" id="btnPickLeft">👑 选这部晋级 (←)</button>
+          </div>
+
+          <div class="vs-divider"><span>VS</span></div>
+
+          <div class="vs-card" id="vsRight">
+            <div class="vs-media">
+              <video id="vsVideoRight" muted playsinline autoplay loop></video>
+              <button class="vs-sound-btn" data-side="right" title="试听声音">🔇</button>
+              <span class="vs-dur" id="vsDurRight">00:00</span>
+            </div>
+            <div class="vs-info">
+              <div class="vs-col" id="vsColRight">合集</div>
+              <div class="vs-title" id="vsTitleRight">片名</div>
+            </div>
+            <button class="btn-gold-glow full" id="btnPickRight">👑 选这部晋级 (→)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Champion Reveal -->
+      <div class="tour-champion hidden" id="tourChampion">
+        <div class="blindbox-kicker">CHAMPION OF TONIGHT · 今夜冠军诞生</div>
+        <div class="champ-card">
+          <img id="champPoster" src="" alt="冠军封面" />
+          <div class="champ-info">
+            <div class="ticket-collection" id="champCol">合集</div>
+            <h3 class="champ-title" id="champTitle">冠军片名</h3>
+            <div class="ticket-specs" id="champSpecs"></div>
+            <div class="champ-actions">
+              <button id="btnChampPlay" class="btn-gold-glow">🎬 立即放映今夜冠军</button>
+              <button id="btnChampQueueTop" class="btn-ghost">🎞️ 把 4 强全部加入今晚片单</button>
+              <button id="btnChampRestart" class="btn-subtle">🔄 再开一局</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Veil / Boss Key Screen -->
+  <div class="privacy-veil hidden" id="privacyVeil" title="点击任意处或按 H 键回到放映厅">
+    <div class="veil-clock" id="veilClock">22:00</div>
+    <div class="veil-date" id="veilDate">2026年12月28日 · 星期一</div>
+    <div class="veil-quote">“安静片刻，让思绪慢慢沉淀。”</div>
+    <div class="veil-hint">按 H 键或点击屏幕恢复</div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="deleteConfirmModal" style="z-index:110">
+    <div class="delete-dialog">
+      <div class="delete-head">
+        <span>🗑️ 确认删除本地视频文件</span>
+        <button id="btnCloseDeleteModal" class="icon-btn small" title="取消">×</button>
+      </div>
+      <div class="delete-body">
+        <div class="delete-title" id="delVideoTitle">片名</div>
+        <div class="delete-path" id="delVideoPath">影片路径…</div>
+        <label class="delete-perm-check">
+          <input type="checkbox" id="chkDeletePermanent" />
+          <span>彻底永久删除（不经过回收站，直接释放空间且无法恢复）</span>
+        </label>
+        <div class="delete-hint" id="delModeHint">默认操作：移入 Windows 回收站（立刻从对应文件夹消失，误删可找回）</div>
+      </div>
+      <div class="delete-actions">
+        <button id="btnCancelDelete" class="btn-ghost">再留着吧</button>
+        <button id="btnConfirmDelete" class="btn-danger">🗑️ 确认移入回收站</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating File Location Card (shows exact path + copy + re-pop Explorer) -->
+  <div class="file-path-bar hidden" id="filePathBar">
+    <div class="fp-head">
+      <span>🗂️ 本地文件位置（已尝试置顶弹出文件夹）</span>
+      <button id="btnCloseFilePathBar" class="icon-btn small" title="关闭">×</button>
+    </div>
+    <div class="fp-path" id="fpFullPath">影片路径…</div>
+    <div class="fp-actions">
+      <button id="btnCopyFullPath" class="btn-gold-sm">📋 复制完整路径</button>
+      <button id="btnCopyFolderPath" class="btn-subtle small">📁 复制文件夹路径</button>
+      <button id="btnRepopExplorer" class="btn-subtle small">🔄 再次弹出窗口</button>
+    </div>
+  </div>
+
+  <!-- Global Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/features.js"></script>
+</body>
+</html>

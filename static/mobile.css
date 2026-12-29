@@ -1390,3 +1390,21 @@ body.mode-landscape .reels-side-actions {
 .rm-item.danger small {
   color: #ff9b9f;
 }
+
+
+/* 8. Disable 2x2 / 3x2 Multi-Screen Video Wall in Portrait (Keep in Landscape) */
+body.mode-portrait #btnScopedWall,
+body.mode-portrait .mosaic-overlay [data-act="wall"] {
+  display: none !important;
+}
+.ms-card-wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.ms-wide-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

@@ -112,6 +112,12 @@
         feat.setCreatorCardHidden(true);
       }
 
+      // Multi-screen 2x2/3x2 Video Wall is landscape/desktop only; close cleanly when rotating to portrait
+      if (modeChanged && nextMode === "portrait" && feat.isWallOpen()) {
+        feat.closeVideoWall();
+        app.toast("📺 多屏电视墙仅在横屏模式下可用");
+      }
+
       // Update rotate button tooltip & icon clarity
       const rotBtn = $("btnRotateMode");
       if (rotBtn) {

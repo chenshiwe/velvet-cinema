@@ -12,7 +12,12 @@ on:
     paths:
       - 'static/**'
       - 'android/**'
+  release:
+    types: [ published ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -37,13 +42,23 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Prepare APK Artifact
+        id: apk
         run: |
           VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
-          cp android/app/build/outputs/apk/debug/app-debug.apk "VelvetCinema-v${VER}.apk"
+          APK_NAME="VelvetCinema-v${VER}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: VelvetCinema-Android-APK
-          path: VelvetCinema-v*.apk
+          path: ${{ steps.apk.outputs.apk_name }}
           retention-days: 30
+
+      - name: Attach APK to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.apk_name }}" --clobber

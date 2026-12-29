@@ -2,9 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a09" />
   <title>Velvet Cinema · 午夜私人放映厅</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=112" />
+  <link rel="stylesheet" href="/static/mobile.css?v=112" />
 </head>
 <body>
   <!-- Subtle ambient film grain & warm spotlight -->
@@ -54,15 +56,17 @@
         <span class="hide-sm">片单</span>
         <span id="queueBadge" class="badge hidden">0</span>
       </button>
-      <button id="btnLanQuick" class="icon-btn" title="手机局域网扫码观看">📲</button>
+      <button id="btnRotateMode" class="icon-btn mobile-only-btn" title="切换竖屏刷片 / 横屏桌面模式">🔄</button>
+      <button id="btnLanQuick" class="icon-btn desktop-only-btn" title="手机局域网扫码观看">📲</button>
       <button id="btnAmbientMode" class="icon-btn" title="切换放映厅微光模式">🕯️</button>
       <button id="btnPrivacyVeil" class="icon-btn" title="一键隐身/老板键 (快捷键 H)">🌙</button>
-      <button id="btnOpenSettings" class="icon-btn" title="片库管理、封面预热与局域网">⚙️</button>
+      <button id="btnOpenSettings" class="icon-btn" title="片库管理、封面预热与设置">⚙️</button>
     </div>
   </header>
 
   <!-- Main Workspace -->
   <div class="layout" id="appLayout">
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
     <!-- Left Curated Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-section">
@@ -137,6 +141,29 @@
 
     <!-- Main Content Gallery -->
     <main class="main-stage">
+      <!-- Android Permission Onboarding Banner (shown only on Android when permission not yet granted) -->
+      <section class="android-perm-card hidden" id="androidPermCard">
+        <div class="android-perm-icon">📱</div>
+        <div class="android-perm-body">
+          <h3>授权读取手机本地视频</h3>
+          <p>Velvet Cinema 完全本地离线运行，绝不上传任何视频或记录。授予媒体读取权限后即可自动检索手机相册与下载目录中的全部视频。</p>
+          <button id="btnAndroidPermMain" class="btn-gold-glow">✨ 立即授权并扫描手机视频</button>
+        </div>
+      </section>
+
+      <!-- Portrait Mobile Quick Shelf Strip -->
+      <section class="mobile-quick-bar" id="mobileQuickBar">
+        <div class="mq-pills" id="mobileShelfPills">
+          <button class="mq-pill active" data-filter="all">🎬 全部</button>
+          <button class="mq-pill" data-filter="unwatched">✨ 未看</button>
+          <button class="mq-pill" data-filter="favorites">❤️ 收藏</button>
+          <button class="mq-pill" data-filter="rated">★ 高分</button>
+          <button class="mq-pill" data-filter="journal">📝 手账</button>
+          <button class="mq-pill" data-filter="recent">↺ 最近</button>
+        </div>
+        <button id="btnMobileToggleFilters" class="mq-filter-btn" title="展开/收起排序与日期筛选">🎛️</button>
+      </section>
+
       <!-- Ritual Hero Banner (visible on home view) -->
       <section class="hero-lounge" id="heroLounge">
         <div class="hero-copy">
@@ -390,6 +417,8 @@
             <button id="btnPlayerPrev" class="icon-btn small" title="上一部">⏮</button>
             <button id="btnPlayerNext" class="icon-btn small" title="下一部">⏭</button>
             <button id="btnPlayerRandomNext" class="btn-subtle small" title="随机下一部">🎲 随机换片</button>
+            <button id="btnToggleJournalPane" class="icon-btn small mobile-only-btn" title="展开/收起观影手账">📝</button>
+            <button id="btnPlayerRotate" class="icon-btn small mobile-only-btn" title="横屏/竖屏切换">🔄</button>
             <button id="btnClosePlayer" class="icon-btn small" title="退出放映室 (Esc)">×</button>
           </div>
         </div>
@@ -561,11 +590,54 @@
   <div class="modal-backdrop hidden" id="settingsModal">
     <div class="settings-dialog">
       <div class="settings-header">
-        <h3>⚙️ 放映厅片库管理</h3>
+        <h3>⚙️ 放映厅片库管理 <span style="font-size:11px;font-weight:500;color:var(--gold-dim);font-family:var(--font-mono)">v1.1.2</span></h3>
         <button class="icon-btn small" id="btnCloseSettings">×</button>
       </div>
       <div class="settings-body">
-        <div class="setting-group">
+        <!-- Mobile / Android Screen Orientation & Display Mode -->
+        <div class="setting-group mobile-only-block" id="orientationSettingGroup">
+          <label class="setting-label">📐 手机竖屏 / 横屏界面模式</label>
+          <p class="setting-desc">竖屏自动切换为单手刷抖音布局；手机横屏自动切换为桌面级双栏观影布局，也可手动锁定。</p>
+          <div class="orientation-pills" id="orientationModePills">
+            <button class="mode-pill active" data-ori="auto">🔄 自动旋转</button>
+            <button class="mode-pill" data-ori="portrait">📱 锁定竖屏刷片</button>
+            <button class="mode-pill" data-ori="landscape">🖥️ 锁定横屏桌面</button>
+          </div>
+          <div class="setting-row" style="margin-top:8px">
+            <span class="setting-desc" style="margin:0">竖屏封面比例：</span>
+            <div class="orientation-pills" id="portraitAspectPills">
+              <button class="mode-pill active" data-aspect="auto">智能</button>
+              <button class="mode-pill" data-aspect="3-4">竖屏 3:4</button>
+              <button class="mode-pill" data-aspect="16-9">宽屏 16:9</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Android Local Phone Video Library Manager -->
+        <div class="setting-group android-only-block hidden" id="androidLibraryGroup">
+          <label class="setting-label">📱 手机本地视频库（MediaStore 自动检索）</label>
+          <p class="setting-desc">自动检索手机相册、下载与各 App 保存的本地视频，严格离线绝不上传。</p>
+          <div class="setting-row" style="flex-wrap:wrap;gap:8px">
+            <button id="btnAndroidRescan" class="btn-gold-sm">🔄 重新扫描手机视频</button>
+            <button id="btnAndroidPermSettings" class="btn-ghost">🔑 检查存储权限</button>
+          </div>
+          <div class="setting-hint" id="androidScanHint">上次扫描：--</div>
+
+          <div class="android-folder-section" id="androidFolderSection" style="margin-top:12px">
+            <div class="setting-label-row" style="margin-bottom:6px">
+              <span class="setting-label" style="margin:0">📂 参与收录的手机文件夹</span>
+              <div style="display:flex;gap:10px">
+                <button id="btnFoldersAll" class="mini-link">全选</button>
+                <button id="btnFoldersSave" class="mini-link" style="color:var(--gold-bright);font-weight:600">保存筛选</button>
+              </div>
+            </div>
+            <div class="android-folder-list" id="androidFolderList">
+              <div class="mini-muted">扫描后将列出手机内所有含视频的文件夹，可按需屏蔽不想展示的目录</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group desktop-only-block" id="desktopMediaRootGroup">
           <label class="setting-label">媒体片库根目录（严格只读，不改动原文件）</label>
           <div class="setting-row">
             <input id="inputMediaRoot" type="text" placeholder="例如 D:\Videos" />
@@ -574,13 +646,13 @@
           <div class="setting-hint" id="scanInfoText">上次扫描：--</div>
         </div>
 
-        <div class="setting-group">
+        <div class="setting-group desktop-only-block" id="desktopRescanGroup">
           <label class="setting-label">增量同步片库</label>
           <p class="setting-desc">片库目录新增或整理了文件夹？点这里快速刷新目录索引，所有历史观影手账与星级都会完整保留。</p>
           <button id="btnRescanNow" class="btn-ghost">🔄 立即扫描新影片</button>
         </div>
 
-        <div class="setting-group">
+        <div class="setting-group desktop-only-block" id="desktopLanGroup">
           <div class="setting-label-row">
             <label class="setting-label">📲 手机局域网躺看模式（默认关闭，保护隐私）</label>
             <label class="switch-toggle">
@@ -648,6 +720,8 @@
     <div class="reels-stage" id="reelsStage">
       <video id="reelsVideo" playsinline autoplay loop></video>
       <div class="reels-pause-badge hidden" id="reelsPauseBadge">▶</div>
+      <div class="reels-heart-burst hidden" id="reelsHeartBurst">♥</div>
+      <div class="reels-speed-badge hidden" id="reelsSpeedBadge">⚡ 2.0x 快进中</div>
     </div>
 
     <!-- Left Floating Creator Profile & Quick Jump Card -->
@@ -715,30 +789,54 @@
           <button data-s="5">5★</button>
         </div>
       </div>
-      <button class="reel-act-btn" id="btnReelQueue" title="加入今晚片单">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelQueue" title="加入今晚片单">
         <span>🎞️</span><small>片单</small>
       </button>
-      <button class="reel-act-btn" id="btnReelLoop" title="切换单片循环 / 播完自动下一部">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelLoop" title="切换单片循环 / 播完自动下一部">
         <span id="reelLoopIcon">🔁</span><small id="reelLoopText">循环</small>
       </button>
-      <button class="reel-act-btn" id="btnReelMute" title="静音 / 取消静音 (M)">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelMute" title="静音 / 取消静音 (M)">
         <span id="reelMuteIcon">🔊</span><small>声音</small>
       </button>
-      <button class="reel-act-btn" id="btnReelFit" title="切换无黑边铺满全屏 / 完整比例 (快捷键 Z)">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelFit" title="切换无黑边铺满全屏 / 完整比例 (快捷键 Z)">
         <span id="reelFitIcon">📐</span><small id="reelFitText">完整</small>
       </button>
-      <button class="reel-act-btn" id="btnReelFullscreen" title="进入 / 退出整屏全屏 (快捷键 F)">
+      <button class="reel-act-btn reel-secondary-btn mobile-only-flex" id="btnReelRotate" title="切换横屏/竖屏">
+        <span>🔄</span><small>横/竖</small>
+      </button>
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelFullscreen" title="进入 / 退出整屏全屏 (快捷键 F)">
         <span id="reelFsIcon">⛶</span><small id="reelFsText">全屏</small>
       </button>
-      <button class="reel-act-btn" id="btnReelJournal" title="在完整放映室打开并写手账">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelJournal" title="在完整放映室打开并写手账">
         <span>📝</span><small>手账</small>
       </button>
-      <button class="reel-act-btn danger" id="btnReelDelete" title="从硬盘文件夹中删除这部视频">
+      <button class="reel-act-btn reel-secondary-btn danger" id="btnReelDelete" title="从硬盘文件夹中删除这部视频">
         <span>🗑️</span><small>删除</small>
+      </button>
+      <button class="reel-act-btn mobile-only-flex" id="btnReelMore" title="更多刷片控制">
+        <span>⋯</span><small>更多</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelClean" title="一键纯净隐藏全部按钮 (快捷键 C)">
+        <span>👁️</span><small>纯净</small>
       </button>
       <button class="reel-act-btn" id="btnReelNext" title="下一部 (↓)">
         <span>▼</span><small>下一部</small>
       </button>
+    </div>
+
+    <!-- Subtle Corner Restore Button in Clean (Pure View) Mode -->
+    <button class="reels-clean-restore hidden" id="btnReelCleanRestore" title="显示刷片按钮">👁️</button>
+
+    <!-- Compact Floating More Controls Sheet for Mobile Reels -->
+    <div class="reels-more-sheet hidden" id="reelsMoreSheet">
+      <button class="rm-item" data-reel-act="fit"><span id="rmFitIcon">📐</span><small id="rmFitText">铺满/完整</small></button>
+      <button class="rm-item" data-reel-act="rotate"><span>🔄</span><small>横/竖屏</small></button>
+      <button class="rm-item" data-reel-act="loop"><span id="rmLoopIcon">🔁</span><small id="rmLoopText">单片循环</small></button>
+      <button class="rm-item" data-reel-act="mute"><span id="rmMuteIcon">🔊</span><small id="rmMuteText">声音</small></button>
+      <button class="rm-item" data-reel-act="queue"><span>🎞️</span><small>加入片单</small></button>
+      <button class="rm-item" data-reel-act="journal"><span>📝</span><small>观影手账</small></button>
+      <button class="rm-item" data-reel-act="creator"><span>👤</span><small>作者信息</small></button>
+      <button class="rm-item danger" data-reel-act="delete"><span>🗑️</span><small>删除视频</small></button>
     </div>
 
     <div class="reels-bottom-hud">
@@ -925,10 +1023,64 @@
     </div>
   </div>
 
+  <!-- Mobile Portrait Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端主导航">
+    <button class="mbn-item active" data-tab="library">
+      <span class="mbn-ico">🎬</span>
+      <span class="mbn-txt">片库</span>
+    </button>
+    <button class="mbn-item" data-tab="creators">
+      <span class="mbn-ico">🧩</span>
+      <span class="mbn-txt">合集</span>
+    </button>
+    <button class="mbn-item mbn-reels-center" data-tab="reels">
+      <span class="mbn-reels-pill">▶</span>
+      <span class="mbn-txt">刷片</span>
+    </button>
+    <button class="mbn-item" data-tab="pick">
+      <span class="mbn-ico">🎟️</span>
+      <span class="mbn-txt">盲盒PK</span>
+    </button>
+    <button class="mbn-item" data-tab="queue">
+      <span class="mbn-ico">🎞️</span>
+      <span class="mbn-txt">片单</span>
+      <span class="mbn-badge hidden" id="mobileQueueBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Pick Action Sheet (Blindbox / Tournament PK / Video Wall) -->
+  <div class="mobile-sheet-backdrop hidden" id="mobilePickSheet">
+    <div class="mobile-sheet">
+      <div class="mobile-sheet-handle"></div>
+      <div class="mobile-sheet-title">✨ 今夜观影仪式</div>
+      <div class="mobile-sheet-grid">
+        <button class="ms-card" data-pick="blindbox">
+          <span class="ms-ico">🎟️</span>
+          <span class="ms-name">今夜盲盒电影票</span>
+          <span class="ms-desc">随机拆封尘封宝藏，撕票入场</span>
+        </button>
+        <button class="ms-card" data-pick="tournament">
+          <span class="ms-ico">🏆</span>
+          <span class="ms-name">8强 / 16强 PK 赛</span>
+          <span class="ms-desc">两两同屏对决，票选今晚冠军</span>
+        </button>
+        <button class="ms-card ms-card-wide" data-pick="landscape">
+          <span class="ms-ico">🖥️</span>
+          <div class="ms-wide-text">
+            <span class="ms-name">切横屏桌面影院</span>
+            <span class="ms-desc">开启双栏观影手账与 2×2 / 3×2 多屏电视墙</span>
+          </div>
+        </button>
+      </div>
+      <button class="btn-ghost full" id="btnClosePickSheet" style="margin-top:10px;justify-content:center">取消</button>
+    </div>
+  </div>
+
   <!-- Global Toast -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/static/app.js"></script>
-  <script src="/static/features.js"></script>
+  <script src="/static/app.js?v=112"></script>
+  <script src="/static/features.js?v=112"></script>
+  <script src="/static/mobile.js?v=112"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@ name: Build Velvet Cinema Android APK
 
 on:
   push:
-    branches: [ main, mobile-apk ]
+    branches: [ main ]
+    tags: [ 'v*' ]
     paths:
       - 'static/**'
       - 'android/**'
@@ -35,12 +36,14 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK Artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk VelvetCinema-Android.apk
+      - name: Prepare APK Artifact
+        run: |
+          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "VelvetCinema-v${VER}.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: VelvetCinema-Android-APK
-          path: VelvetCinema-Android.apk
+          path: VelvetCinema-v*.apk
           retention-days: 30

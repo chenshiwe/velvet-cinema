@@ -486,6 +486,90 @@
       feat.setCreatorCardHidden(!feat.isCreatorCardHidden());
     });
 
+    // ------------------------------------------------------------------------
+    // 5b. Reels Unified Clean Mode (Hide ALL Buttons/HUD) & Floating More Sheet
+    // ------------------------------------------------------------------------
+    let reelsCleanMode = false;
+
+    function setReelsCleanMode(enabled, notify = false) {
+      reelsCleanMode = !!enabled;
+      $("reelsOverlay")?.classList.toggle("reels-clean-mode", reelsCleanMode);
+      $("btnReelCleanRestore")?.classList.toggle("hidden", !reelsCleanMode);
+      $("btnReelClean")?.classList.toggle("gold-active", reelsCleanMode);
+      if (reelsCleanMode) {
+        $("reelsMoreSheet")?.classList.add("hidden");
+      }
+      if (notify) {
+        app.toast(reelsCleanMode ? "👁️ 已开启纯净刷片（点右下角小圆点恢复按钮）" : "已恢复刷片操作栏");
+      }
+    }
+
+    function syncReelsMoreSheetLabels() {
+      const rs = feat.getReelsState();
+      if ($("rmLoopIcon")) $("rmLoopIcon").textContent = rs.loopSingle ? "🔁" : "⏭";
+      if ($("rmLoopText")) $("rmLoopText").textContent = rs.loopSingle ? "单片循环" : "自动连播";
+      if ($("rmMuteIcon")) $("rmMuteIcon").textContent = rs.muted ? "🔇" : "🔊";
+      if ($("rmMuteText")) $("rmMuteText").textContent = rs.muted ? "已静音" : "有声音";
+      if ($("rmFitText")) $("rmFitText").textContent = $("reelFitText")?.textContent === "铺满" ? "已铺满" : "完整比例";
+    }
+
+    $("btnReelClean")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setReelsCleanMode(!reelsCleanMode, true);
+    });
+    $("btnReelCleanRestore")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setReelsCleanMode(false, false);
+    });
+
+    $("btnReelMore")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const sheet = $("reelsMoreSheet");
+      if (!sheet) return;
+      const willOpen = sheet.classList.contains("hidden");
+      if (willOpen) syncReelsMoreSheetLabels();
+      sheet.classList.toggle("hidden", !willOpen);
+    });
+
+    $("reelsMoreSheet")?.querySelectorAll(".rm-item").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.reelAct;
+        $("reelsMoreSheet")?.classList.add("hidden");
+        if (act === "fit") $("btnReelFit")?.click();
+        else if (act === "rotate") togglePortraitLandscape();
+        else if (act === "loop") $("btnReelLoop")?.click();
+        else if (act === "mute") $("btnReelMute")?.click();
+        else if (act === "queue") $("btnReelQueue")?.click();
+        else if (act === "journal") $("btnReelJournal")?.click();
+        else if (act === "creator") feat.setCreatorCardHidden(!feat.isCreatorCardHidden());
+        else if (act === "delete") $("btnReelDelete")?.click();
+      });
+    });
+
+    // Tapping video stage closes More Sheet if open
+    $("reelsStage")?.addEventListener("touchstart", () => {
+      if (!$("reelsMoreSheet")?.classList.contains("hidden")) {
+        $("reelsMoreSheet")?.classList.add("hidden");
+      }
+    }, { passive: true });
+
+    // Keyboard C shortcut for Clean Mode in Reels
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (feat.isReelsOpen() && (e.key === "c" || e.key === "C")) {
+        e.preventDefault();
+        setReelsCleanMode(!reelsCleanMode, true);
+      }
+    });
+
+    // Reset Clean Mode & More Sheet whenever Reels closes
+    $("btnCloseReels")?.addEventListener("click", () => {
+      setReelsCleanMode(false, false);
+      $("reelsMoreSheet")?.classList.add("hidden");
+    });
+
     // Sync immersive bars whenever Reels / Player opens or closes
     ["btnOpenReels", "btnHeroReels", "btnScopedReels", "btnCloseReels", "btnClosePlayer"].forEach((id) => {
       $(id)?.addEventListener("click", () => setTimeout(syncAndroidSystemBars, 80));
@@ -621,8 +705,17 @@
           closePickSheet();
           return true;
         }
+        if (!$("reelsMoreSheet")?.classList.contains("hidden")) {
+          $("reelsMoreSheet").classList.add("hidden");
+          return true;
+        }
+        if (feat.isReelsOpen() && reelsCleanMode) {
+          setReelsCleanMode(false, false);
+          return true;
+        }
         if (feat.isReelsOpen()) {
           feat.closeReels();
+          setReelsCleanMode(false, false);
           syncAndroidSystemBars();
           return true;
         }

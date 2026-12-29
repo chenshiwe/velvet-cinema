@@ -1216,3 +1216,177 @@ body.mode-landscape .perf-scissor {
 body.mode-landscape .ticket-poster-box {
   max-height: 36dvh;
 }
+
+
+/* ==========================================================================
+   Decluttered Mobile Airy Layout + Minimal 4-Button Reels & Pure Clean Mode
+   ========================================================================== */
+
+/* 1. Remove per-month selector & date range inputs on mobile */
+body.is-mobile-device #monthSelect,
+body.is-mobile-device .date-range-inputs {
+  display: none !important;
+}
+
+/* 2. Remove bulky desktop Hero Lounge on mobile so poster wall breathes immediately */
+body.mode-portrait .hero-lounge,
+body.mode-landscape .hero-lounge {
+  display: none !important;
+}
+
+/* 3. Airier spacing & cleaner cards in Portrait */
+body.mode-portrait .main-stage {
+  padding: 12px 14px calc(var(--mbn-height) + var(--sab) + 26px);
+}
+body.mode-portrait .mobile-quick-bar {
+  margin-bottom: 14px;
+}
+body.mode-portrait .stage-toolbar {
+  margin-bottom: 12px;
+}
+body.mode-portrait .stage-sub {
+  display: none;
+}
+body.mode-portrait .video-grid {
+  gap: 12px !important;
+}
+body.mode-portrait .card-quick-actions,
+body.mode-portrait .card-tags-row {
+  display: none !important;
+}
+body.mode-portrait .card-body {
+  padding: 9px 10px 10px;
+}
+body.mode-portrait .card-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 4. Cleaner Landscape Desktop View (videos visible immediately without scrolling) */
+body.mode-landscape .main-stage {
+  padding: 14px calc(18px + var(--sar)) 32px 18px;
+}
+body.mode-landscape .stage-toolbar {
+  margin-bottom: 12px;
+}
+body.mode-landscape .stage-controls .toggle-pill,
+body.mode-landscape #btnScopedReels,
+body.mode-landscape #btnScopedWall,
+body.mode-landscape #btnScopedBlindbox,
+body.mode-landscape #dateFilterBar {
+  display: none !important;
+}
+body.mode-landscape .video-grid {
+  gap: 14px !important;
+}
+
+/* 5. Reels Minimal 4-Button Rail on Mobile (Fav / Star / More / Clean) */
+body.is-mobile-device .reels-side-actions .reel-secondary-btn,
+body.is-mobile-device #btnReelPrev,
+body.is-mobile-device #btnReelNext {
+  display: none !important;
+}
+body.is-mobile-device .reels-counter,
+body.is-mobile-device .reels-status-badge {
+  display: none !important;
+}
+body.mode-portrait .reels-side-actions {
+  right: 12px;
+  bottom: calc(108px + var(--sab));
+  gap: 14px;
+}
+body.mode-portrait .reel-act-btn {
+  width: 44px;
+  height: 44px;
+}
+body.mode-landscape .reels-side-actions {
+  right: calc(14px + var(--sar));
+  gap: 12px;
+}
+
+/* 6. Reels Unified Pure Clean Mode (Hide ALL HUD & Buttons) */
+.reels-overlay.reels-clean-mode .reels-topbar,
+.reels-overlay.reels-clean-mode .reels-side-actions,
+.reels-overlay.reels-clean-mode .reels-creator-card,
+.reels-overlay.reels-clean-mode .rc-restore-pill,
+.reels-overlay.reels-clean-mode .reels-bottom-hud,
+.reels-overlay.reels-clean-mode .reels-more-sheet {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.reels-clean-restore {
+  position: absolute;
+  right: calc(14px + var(--sar));
+  bottom: calc(22px + var(--sab));
+  z-index: 30;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: rgba(14, 12, 10, 0.38);
+  border: 1px solid rgba(216, 179, 112, 0.32);
+  color: var(--gold-bright);
+  backdrop-filter: blur(8px);
+  opacity: 0.38;
+  transition: opacity 0.2s ease, transform 0.16s ease, background 0.2s ease;
+}
+.reels-clean-restore:hover,
+.reels-clean-restore:active {
+  opacity: 1;
+  transform: scale(1.06);
+  background: rgba(216, 179, 112, 0.24);
+}
+
+/* 7. Reels Compact Floating More Controls Sheet */
+.reels-more-sheet {
+  position: absolute;
+  right: calc(14px + var(--sar));
+  bottom: calc(106px + var(--sab));
+  z-index: 28;
+  width: min(292px, calc(100vw - 28px));
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(18, 15, 12, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  animation: vcSheetUp 0.18s ease-out;
+}
+.rm-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--text-main);
+  transition: background 0.15s, border-color 0.15s;
+}
+.rm-item:active {
+  background: rgba(216, 179, 112, 0.18);
+  border-color: var(--gold);
+}
+.rm-item span {
+  font-size: 18px;
+  line-height: 1;
+}
+.rm-item small {
+  font-size: 10px;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.rm-item.danger small {
+  color: #ff9b9f;
+}

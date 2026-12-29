@@ -789,33 +789,54 @@
           <button data-s="5">5★</button>
         </div>
       </div>
-      <button class="reel-act-btn" id="btnReelQueue" title="加入今晚片单">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelQueue" title="加入今晚片单">
         <span>🎞️</span><small>片单</small>
       </button>
-      <button class="reel-act-btn" id="btnReelLoop" title="切换单片循环 / 播完自动下一部">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelLoop" title="切换单片循环 / 播完自动下一部">
         <span id="reelLoopIcon">🔁</span><small id="reelLoopText">循环</small>
       </button>
-      <button class="reel-act-btn" id="btnReelMute" title="静音 / 取消静音 (M)">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelMute" title="静音 / 取消静音 (M)">
         <span id="reelMuteIcon">🔊</span><small>声音</small>
       </button>
-      <button class="reel-act-btn" id="btnReelFit" title="切换无黑边铺满全屏 / 完整比例 (快捷键 Z)">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelFit" title="切换无黑边铺满全屏 / 完整比例 (快捷键 Z)">
         <span id="reelFitIcon">📐</span><small id="reelFitText">完整</small>
       </button>
-      <button class="reel-act-btn mobile-only-flex" id="btnReelRotate" title="切换横屏/竖屏">
+      <button class="reel-act-btn reel-secondary-btn mobile-only-flex" id="btnReelRotate" title="切换横屏/竖屏">
         <span>🔄</span><small>横/竖</small>
       </button>
-      <button class="reel-act-btn" id="btnReelFullscreen" title="进入 / 退出整屏全屏 (快捷键 F)">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelFullscreen" title="进入 / 退出整屏全屏 (快捷键 F)">
         <span id="reelFsIcon">⛶</span><small id="reelFsText">全屏</small>
       </button>
-      <button class="reel-act-btn" id="btnReelJournal" title="在完整放映室打开并写手账">
+      <button class="reel-act-btn reel-secondary-btn" id="btnReelJournal" title="在完整放映室打开并写手账">
         <span>📝</span><small>手账</small>
       </button>
-      <button class="reel-act-btn danger" id="btnReelDelete" title="从硬盘文件夹中删除这部视频">
+      <button class="reel-act-btn reel-secondary-btn danger" id="btnReelDelete" title="从硬盘文件夹中删除这部视频">
         <span>🗑️</span><small>删除</small>
+      </button>
+      <button class="reel-act-btn mobile-only-flex" id="btnReelMore" title="更多刷片控制">
+        <span>⋯</span><small>更多</small>
+      </button>
+      <button class="reel-act-btn" id="btnReelClean" title="一键纯净隐藏全部按钮 (快捷键 C)">
+        <span>👁️</span><small>纯净</small>
       </button>
       <button class="reel-act-btn" id="btnReelNext" title="下一部 (↓)">
         <span>▼</span><small>下一部</small>
       </button>
+    </div>
+
+    <!-- Subtle Corner Restore Button in Clean (Pure View) Mode -->
+    <button class="reels-clean-restore hidden" id="btnReelCleanRestore" title="显示刷片按钮">👁️</button>
+
+    <!-- Compact Floating More Controls Sheet for Mobile Reels -->
+    <div class="reels-more-sheet hidden" id="reelsMoreSheet">
+      <button class="rm-item" data-reel-act="fit"><span id="rmFitIcon">📐</span><small id="rmFitText">铺满/完整</small></button>
+      <button class="rm-item" data-reel-act="rotate"><span>🔄</span><small>横/竖屏</small></button>
+      <button class="rm-item" data-reel-act="loop"><span id="rmLoopIcon">🔁</span><small id="rmLoopText">单片循环</small></button>
+      <button class="rm-item" data-reel-act="mute"><span id="rmMuteIcon">🔊</span><small id="rmMuteText">声音</small></button>
+      <button class="rm-item" data-reel-act="queue"><span>🎞️</span><small>加入片单</small></button>
+      <button class="rm-item" data-reel-act="journal"><span>📝</span><small>观影手账</small></button>
+      <button class="rm-item" data-reel-act="creator"><span>👤</span><small>作者信息</small></button>
+      <button class="rm-item danger" data-reel-act="delete"><span>🗑️</span><small>删除视频</small></button>
     </div>
 
     <div class="reels-bottom-hud">

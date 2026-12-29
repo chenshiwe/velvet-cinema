@@ -322,7 +322,7 @@
     const opts = [`<option value="">按具体月份…</option>`];
     for (const m of months) {
       const [y, mo] = String(m.month || "").split("-");
-      const label = y && mo ? `${y}年${mo}月 (${m.count}部)` : `${m.month} (${m.count}部)`;
+      const label = y && mo ? `${y}年${mo}月` : `${m.month}`;
       opts.push(`<option value="${escHtml(m.month)}" ${m.month === prev ? "selected" : ""}>${escHtml(label)}</option>`);
     }
     sel.innerHTML = opts.join("");

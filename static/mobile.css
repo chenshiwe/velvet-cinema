@@ -172,10 +172,13 @@ body.is-android-app .android-only-block {
 /* Sidebar slide-over backdrop on mobile */
 body.is-mobile-device .sidebar-backdrop {
   position: fixed;
-  inset: 0;
+  top: calc(52px + var(--sat));
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(4px);
-  z-index: 34;
+  backdrop-filter: blur(3px);
+  z-index: 44;
   display: block;
 }
 body.is-mobile-device .sidebar-backdrop.hidden {
@@ -362,23 +365,37 @@ body.mode-portrait .icon-btn {
 /* Layout height accounts for topbar + bottom nav */
 body.mode-portrait .layout {
   height: calc(100dvh - 52px - var(--sat));
+  z-index: auto;
 }
 
-/* Slide-over sidebar in portrait */
+/* Slide-over sidebar in portrait (always crisp ABOVE #sidebarBackdrop & bottom nav) */
 body.mode-portrait .sidebar {
   position: fixed;
   top: calc(52px + var(--sat));
   left: 0;
-  bottom: calc(var(--mbn-height) + var(--sab));
-  width: min(82vw, 300px);
-  z-index: 36;
-  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.72);
+  bottom: 0;
+  width: min(82vw, 304px);
+  z-index: 46;
+  background: #12100e;
+  border-right: 1px solid var(--border-gold);
+  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.78);
+  padding: 14px 12px calc(24px + var(--sab));
+  overflow-y: auto;
+  opacity: 1;
   transform: translateX(0);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
+body.mode-portrait .sidebar-collections {
+  flex: none;
+  min-height: auto;
+}
+body.mode-portrait .collection-list {
+  overflow-y: visible;
+  max-height: none;
+}
 body.mode-portrait .layout.sidebar-collapsed .sidebar {
-  width: min(82vw, 300px);
-  padding: 14px 12px;
+  width: min(82vw, 304px);
+  padding: 14px 12px calc(24px + var(--sab));
   transform: translateX(-105%);
   opacity: 0;
   pointer-events: none;

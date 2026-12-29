@@ -86,13 +86,14 @@ class MainActivity : Activity(), NativeActionHost {
                 databaseEnabled = true
                 mediaPlaybackRequiresUserGesture = false
                 allowFileAccess = false
-                cacheMode = WebSettings.LOAD_DEFAULT
+                cacheMode = WebSettings.LOAD_NO_CACHE
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 setSupportZoom(false)
                 builtInZoomControls = false
                 displayZoomControls = false
             }
+            clearCache(true)
             addJavascriptInterface(AndroidJsBridge(), "VelvetAndroid")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {

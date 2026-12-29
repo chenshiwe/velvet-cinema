@@ -17,11 +17,18 @@
     const isAndroidApp = typeof window.VelvetAndroid !== "undefined" && window.VelvetAndroid !== null;
     if (isAndroidApp) {
       document.body.classList.add("is-android-app");
-      // Rename desktop-centric external player labels cleanly for Android
-      const extBtn = $("btnOpenExternal");
-      if (extBtn) extBtn.textContent = "📲 其他播放器";
-      const tkExtBtn = $("btnTicketExternal");
-      if (tkExtBtn) tkExtBtn.textContent = "📲 其他播放器";
+    }
+
+    // Polish desktop-centric button labels on mobile viewports (no keyboard arrows / long wrap labels)
+    function applyMobileFriendlyLabels() {
+      const mobile = detectIsMobileViewport();
+      if (!mobile) return;
+      if ($("btnOpenExternal")) $("btnOpenExternal").textContent = "📲 其他播放器";
+      if ($("btnTicketExternal")) $("btnTicketExternal").textContent = "📲 外部播放";
+      if ($("btnTicketQueue")) $("btnTicketQueue").textContent = "➕ 加片单";
+      if ($("btnPickLeft")) $("btnPickLeft").textContent = "👑 选这部晋级";
+      if ($("btnPickRight")) $("btnPickRight").textContent = "👑 选这部晋级";
+      if ($("btnQuickBookmark")) $("btnQuickBookmark").textContent = "⚡ 标高能";
     }
 
     // ------------------------------------------------------------------------
@@ -197,6 +204,22 @@
       applyOrientationLockToAndroid(orientationPref);
     }
     updateLayoutMode();
+    applyMobileFriendlyLabels();
+
+    // Keep body.creators-wall-open synced whenever Creators 4-panel wall toggles
+    const origShowCreators = feat.showCreatorsWall;
+    if (typeof origShowCreators === "function") {
+      feat.showCreatorsWall = (show) => {
+        origShowCreators(show);
+        document.body.classList.toggle("creators-wall-open", !!show);
+      };
+    }
+    const creatorsStageEl = $("creatorsStage");
+    if (creatorsStageEl && typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => {
+        document.body.classList.toggle("creators-wall-open", !creatorsStageEl.classList.contains("hidden"));
+      }).observe(creatorsStageEl, { attributes: true, attributeFilter: ["class"] });
+    }
 
     // ------------------------------------------------------------------------
     // 2. Mobile Slide-Over Sidebar Backdrop & Auto-Close on Selection
@@ -553,12 +576,14 @@
       });
     });
 
-    // Tapping video stage closes More Sheet if open
-    $("reelsStage")?.addEventListener("touchstart", () => {
+    // Tapping or clicking video stage closes More Sheet if open
+    const dismissReelsMore = () => {
       if (!$("reelsMoreSheet")?.classList.contains("hidden")) {
         $("reelsMoreSheet")?.classList.add("hidden");
       }
-    }, { passive: true });
+    };
+    $("reelsStage")?.addEventListener("touchstart", dismissReelsMore, { passive: true });
+    $("reelsStage")?.addEventListener("click", dismissReelsMore);
 
     // Keyboard C shortcut for Clean Mode in Reels
     document.addEventListener("keydown", (e) => {

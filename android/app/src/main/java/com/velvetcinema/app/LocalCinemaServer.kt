@@ -268,7 +268,7 @@ class LocalCinemaServer(
         if (assetPath.contains("..")) return sendNotFound(out)
         try {
             val bytes = context.assets.open(assetPath).use { it.readBytes() }
-            sendBytes(out, bytes, guessMime(assetPath), "no-cache", headOnly)
+            sendBytes(out, bytes, guessMime(assetPath), "no-store, no-cache, must-revalidate", headOnly)
         } catch (_: IOException) {
             sendNotFound(out)
         }

@@ -169,16 +169,15 @@ body.is-android-app .android-only-block {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
 }
 
-/* Sidebar slide-over backdrop on mobile */
+/* Sidebar slide-over backdrop on mobile (no backdrop-filter blur to prevent Android WebView blur bleed) */
 body.is-mobile-device .sidebar-backdrop {
   position: fixed;
   top: calc(52px + var(--sat));
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(3px);
-  z-index: 44;
+  background: rgba(0, 0, 0, 0.68);
+  z-index: 85;
   display: block;
 }
 body.is-mobile-device .sidebar-backdrop.hidden {
@@ -375,10 +374,11 @@ body.mode-portrait .sidebar {
   left: 0;
   bottom: 0;
   width: min(82vw, 304px);
-  z-index: 46;
+  z-index: 90;
+  isolation: isolate;
   background: #12100e;
   border-right: 1px solid var(--border-gold);
-  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.78);
+  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.82);
   padding: 14px 12px calc(24px + var(--sab));
   overflow-y: auto;
   opacity: 1;
@@ -1424,4 +1424,179 @@ body.mode-portrait .mosaic-overlay [data-act="wall"] {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+
+/* ==========================================================================
+   V1.1.1 Visual Audit Polish (10 UX & Aesthetic Refinements)
+   ========================================================================== */
+
+/* Fix 1: Reels progress bar positioning + side rail above bottom HUD (no click interception) */
+body.mode-portrait .reels-progress-wrap,
+body.mode-landscape .reels-progress-wrap {
+  position: relative !important;
+  pointer-events: auto;
+}
+body.mode-portrait .reels-bottom-hud {
+  pointer-events: none;
+  padding: 22px 72px calc(16px + var(--sab)) 14px;
+}
+body.mode-portrait .reels-bottom-hud .reels-col-badge,
+body.mode-portrait .reels-bottom-hud .reels-progress-wrap {
+  pointer-events: auto;
+}
+body.mode-portrait .reels-side-actions {
+  z-index: 16 !important;
+  bottom: calc(174px + var(--sab)) !important;
+}
+
+/* Fix 2: Reels More Sheet -> native full-width bottom sheet (never covers side rail) */
+.reels-more-sheet {
+  left: calc(12px + var(--sal));
+  right: calc(12px + var(--sar));
+  bottom: calc(16px + var(--sab));
+  width: auto;
+  max-width: 440px;
+  margin: 0 auto;
+  z-index: 32;
+}
+
+/* Fix 3: Uniform crisp card aspect ratio in Portrait 2-column grid (no uneven black bottom gaps) */
+body.mode-portrait .video-card .card-media,
+body.mode-portrait .video-card[data-aspect="landscape"] .card-media {
+  aspect-ratio: 3 / 4;
+}
+body.mode-portrait.aspect-16-9 .video-card .card-media {
+  aspect-ratio: 16 / 9 !important;
+}
+body.mode-portrait .video-grid {
+  align-items: stretch;
+}
+
+/* Fix 4: Creators Wall declutter in Portrait (hide quick bar, hide redundant back btn, crisp 1-line meta) */
+body.mode-portrait.creators-wall-open .mobile-quick-bar {
+  display: none !important;
+}
+body.mode-portrait #btnBackToVideos {
+  display: none !important;
+}
+body.mode-portrait .creators-toolbar h2 {
+  font-size: 17px;
+}
+body.mode-portrait .creator-body {
+  padding: 9px 10px 10px;
+  gap: 5px;
+}
+body.mode-portrait .creator-name {
+  font-size: 14px;
+}
+body.mode-portrait .creator-meta-row {
+  font-size: 10.5px;
+  gap: 6px;
+  white-space: nowrap;
+}
+body.mode-portrait .creator-meta-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Fix 5: Full-width Cancel button in Pick Sheet */
+#btnClosePickSheet {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 16px;
+}
+
+/* Fix 6: Blindbox Ticket header clearance & single-line secondary stub buttons */
+body.mode-portrait .blindbox-kicker {
+  padding-right: 34px;
+  font-size: 10px;
+}
+body.mode-portrait .stub-secondary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+body.mode-portrait .stub-secondary .btn-ghost {
+  padding: 7px 4px;
+  font-size: 11px;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 3px;
+}
+
+/* Fix 7: Hide desktop keyboard hints on mobile PK Tournament */
+body.is-mobile-device .tour-arena-head .mini-muted {
+  display: none !important;
+}
+
+/* Fix 8: Landscape grid card metadata stays strictly single-line (no wrapped dates) */
+body.mode-landscape .card-placed-date,
+body.mode-landscape .card-tags-row,
+body.mode-landscape .card-quick-actions {
+  display: none !important;
+}
+body.mode-landscape .card-meta-row {
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+/* Fix 9: Landscape 2x2 Video Wall topbar strictly single-line for maximum video height */
+body.mode-landscape .wall-topbar {
+  flex-wrap: nowrap;
+  padding: 5px 10px;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body.mode-landscape .wall-topbar::-webkit-scrollbar {
+  display: none;
+}
+body.mode-landscape .wall-title {
+  display: none;
+}
+body.mode-landscape .wall-title-group {
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+body.mode-landscape .wall-topbar .mode-pill,
+body.mode-landscape .wall-topbar .btn-gold-sm,
+body.mode-landscape .wall-topbar .btn-subtle {
+  padding: 4px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+body.mode-landscape .wall-grid {
+  padding: 6px;
+  gap: 6px;
+}
+
+/* Fix 10: Screening Room mobile polish (hide journal-collapse in portrait; single-row scroll controls in landscape) */
+body.mode-portrait #btnToggleJournalPane {
+  display: none !important;
+}
+body.mode-landscape .theater-controls {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 5px 8px;
+  gap: 6px;
+}
+body.mode-landscape .theater-controls::-webkit-scrollbar {
+  display: none;
+}
+body.mode-landscape .theater-controls .control-group {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+body.mode-landscape .theater-controls .btn-subtle.small {
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+body.mode-landscape .speed-pills button {
+  padding: 3px 6px;
+  font-size: 11px;
 }

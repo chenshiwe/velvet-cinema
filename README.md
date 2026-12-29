@@ -71,6 +71,25 @@ https://github.com/chenshiwe/velvet-cinema
 
 ---
 
+## 📱 安卓手机独立 App（APK · 竖屏刷抖音 / 横屏桌面双态模式）
+
+现在 Velvet Cinema 已支持直接打包为**安卓独立 App（`android/`）**，无需电脑即可离线整理并观看手机本地全部视频：
+
+- **自动检索手机本地视频**：通过 Android `MediaStore` 自动扫描手机相册、下载与各目录中的全部视频，按文件夹自动归类为合集，并在设置中支持按文件夹勾选屏蔽不需要收录的目录。
+- **竖屏模式（刷抖音感）**：底部 Tab 导航、双列海报墙（支持智能 / `3:4` / `16:9` 封面比例）、全屏 `100dvh` 上下滑刷片、双击点赞红心、长按 `2.0x` 快进、底部可拖动进度条、上下分屏 8 强 PK 赛。
+- **横屏模式（桌面级观影）**：手机横过来（或点顶栏 `🔄` 按钮一键切换）自动变为桌面级双栏布局——左侧可折叠合集栏 + 多列宽屏封面墙 + 左视频右观影手账分屏放映室 + 左右同屏 PK 与 2×2 多屏电视墙，旋转时视频不断流、不重载。
+- **完全离线 & 原生能力**：内置本地流媒体服务与 SQLite 手账库，原生抽帧缓存封面、支持移入安卓系统回收站与唤起本机其他播放器。
+
+### 编译安卓 APK
+在安装了 Android SDK 与 Gradle 的环境中执行：
+```bash
+cd android
+gradle assembleDebug
+```
+生成的安装包位于 `android/app/build/outputs/apk/debug/app-debug.apk`（仓库同时内置了 `.github/workflows/android-apk.yml`，推送代码后也可在 GitHub Actions 中直接下载编译好的 `VelvetCinema-Android-APK`）。
+
+---
+
 ## 隐私与安全说明
 
 - **绝不上传任何数据**：所有索引数据库（`data/cinema.db`）、封面缩略图（`data/thumbs/`）与个人配置（`data/config.json`）均仅保存在程序本地目录中。

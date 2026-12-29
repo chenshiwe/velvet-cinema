@@ -166,11 +166,12 @@
     }
     if (s.media_root) {
       $("inputMediaRoot").value = s.media_root;
-    } else if ((s.total_videos || 0) === 0 && !state._firstRunPrompted) {
+    } else if (s.platform !== "android" && (s.total_videos || 0) === 0 && !state._firstRunPrompted) {
       state._firstRunPrompted = true;
       $("settingsModal").classList.remove("hidden");
       toast("👋 欢迎！请先填写你存放视频的文件夹路径并点击「保存并扫描」", 5000);
     }
+    window.VelvetMobile?.onStatsLoaded?.(s);
   }
 
   async function loadTags() {
@@ -444,9 +445,10 @@
           .map((t) => `<span class="card-tag-mini">${escHtml(t.name)}</span>`)
           .join("");
         const colLabel = v.folder_code ? `${v.folder_code} · ${v.collection_name}` : v.collection_name;
+        const aspect = v.width && v.height ? (v.height > v.width ? "portrait" : "landscape") : "unknown";
 
         return `
-        <article class="video-card" data-vid="${v.id}" data-duration="${v.duration || 0}">
+        <article class="video-card" data-vid="${v.id}" data-duration="${v.duration || 0}" data-aspect="${aspect}">
           <div class="card-media">
             <img class="card-thumb" data-src="${thumbUrl(v)}" alt="${escHtml(v.title)}" />
             <video class="card-preview-video" muted playsinline loop preload="none"></video>
@@ -486,6 +488,7 @@
       })
       .join("");
 
+    const isTouchOnly = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     grid.querySelectorAll(".video-card").forEach((card) => {
       const vidId = Number(card.dataset.vid);
       const img = card.querySelector(".card-thumb");
@@ -505,8 +508,10 @@
         openPlayer(vidId);
       });
 
-      // Hover live preview & horizontal scrub
-      attachHoverPreview(card, vidId);
+      // Hover live preview & horizontal scrub (desktop pointer only)
+      if (!isTouchOnly) {
+        attachHoverPreview(card, vidId);
+      }
     });
   }
 
@@ -656,6 +661,11 @@
     const badge = $("queueBadge");
     badge.textContent = state.queue.length;
     badge.classList.toggle("hidden", state.queue.length === 0);
+    const mBadge = $("mobileQueueBadge");
+    if (mBadge) {
+      mBadge.textContent = state.queue.length;
+      mBadge.classList.toggle("hidden", state.queue.length === 0);
+    }
 
     const list = $("queueList");
     if (!state.queue.length) {
@@ -1708,10 +1718,16 @@
     escHtml,
     openPlayer,
     closePlayer,
+    openBlindbox,
+    togglePrivacyVeil,
+    syncShelfActive,
+    renderQueue,
     pushToQueue,
     loadStats,
+    loadTags,
     loadCollections,
     loadVideos,
+    refreshAll,
     selectCollection,
     syncItemInGrid,
     showVideoToast,

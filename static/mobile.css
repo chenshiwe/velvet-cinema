@@ -1,0 +1,1218 @@
+/* ==========================================================================
+   Velvet Cinema · Dual-Mode Mobile UI (Portrait Douyin ↔ Landscape Desktop)
+   & Android Native App Enhancements
+   ========================================================================== */
+
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --mbn-height: 60px;
+}
+
+/* Visibility helpers (Desktop default hides mobile-only controls) */
+.mobile-only-btn,
+.mobile-only-block,
+.mobile-only-flex,
+.mobile-quick-bar,
+.mobile-bottom-nav,
+.mobile-sheet-backdrop,
+.sidebar-backdrop {
+  display: none;
+}
+
+body.is-mobile-device .mobile-only-btn {
+  display: inline-flex;
+}
+body.is-mobile-device .mobile-only-block {
+  display: block;
+}
+body.is-mobile-device .mobile-only-flex {
+  display: flex;
+}
+
+/* Android App specific visibility */
+body.is-android-app .desktop-only-block,
+body.is-android-app .desktop-only-btn,
+body.is-android-app #btnRevealFile,
+body.is-android-app #btnReelOpenFolder,
+body.is-android-app .shortcut-hint {
+  display: none !important;
+}
+body.is-android-app .android-only-block {
+  display: block !important;
+}
+
+/* Android Permission Onboarding Card */
+.android-perm-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 90% 10%, rgba(216, 179, 112, 0.2), transparent 55%),
+              linear-gradient(145deg, #1e1914 0%, #13100d 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.android-perm-icon {
+  font-size: 36px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.android-perm-body h3 {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--gold-bright);
+  margin-bottom: 6px;
+}
+.android-perm-body p {
+  font-size: 12.5px;
+  color: var(--text-sub);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* Orientation & Android Folder Settings */
+.orientation-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.android-folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-subtle);
+}
+.af-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+.af-item-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.af-item-left input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+}
+.af-item-name {
+  font-size: 13px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.af-item-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold-dim);
+  flex-shrink: 0;
+}
+
+/* Reels Douyin Gesture Visuals */
+.reels-heart-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  font-size: 92px;
+  color: #ff4d6d;
+  text-shadow: 0 0 36px rgba(255, 77, 109, 0.85);
+  pointer-events: none;
+  z-index: 25;
+  animation: vcHeartPop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes vcHeartPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-12deg); }
+  25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(6deg); }
+  65%  { opacity: 1; transform: translate(-50%, -56%) scale(1.0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -78%) scale(1.3) rotate(0deg); }
+}
+
+.reels-speed-badge {
+  position: absolute;
+  top: calc(64px + var(--sat));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgba(15, 12, 10, 0.82);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  z-index: 26;
+  pointer-events: none;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Sidebar slide-over backdrop on mobile */
+body.is-mobile-device .sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 34;
+  display: block;
+}
+body.is-mobile-device .sidebar-backdrop.hidden {
+  display: none !important;
+}
+
+/* Mobile Pick Action Sheet */
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mobile-sheet-backdrop.hidden {
+  display: none !important;
+}
+.mobile-sheet {
+  width: 100%;
+  max-width: 520px;
+  padding: 10px 16px calc(18px + var(--sab));
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, #1d1915 0%, #120f0d 100%);
+  border-top: 1px solid var(--border-gold);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72);
+  animation: vcSheetUp 0.22s ease-out;
+}
+@keyframes vcSheetUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.mobile-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(216, 179, 112, 0.35);
+  margin: 0 auto 12px;
+}
+.mobile-sheet-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--gold-bright);
+  text-align: center;
+  margin-bottom: 12px;
+}
+.mobile-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.ms-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(216, 179, 112, 0.2);
+  text-align: left;
+}
+.ms-card:active {
+  background: rgba(216, 179, 112, 0.16);
+  border-color: var(--gold);
+}
+.ms-ico {
+  font-size: 22px;
+  line-height: 1;
+}
+.ms-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+.ms-desc {
+  font-size: 11px;
+  color: var(--text-sub);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   Common Mobile Improvements (Both Portrait & Landscape)
+   ========================================================================== */
+body.is-mobile-device {
+  height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body.is-mobile-device .search-box {
+  min-width: 0;
+  overflow: hidden;
+}
+body.is-mobile-device .search-box input {
+  min-width: 0;
+  width: 100%;
+}
+body.is-mobile-device .brand-en {
+  white-space: nowrap;
+}
+body.is-mobile-device .topbar-left,
+body.is-mobile-device .topbar-right {
+  flex-shrink: 0;
+}
+body.is-mobile-device .settings-dialog {
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.is-mobile-device .settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.is-mobile-device .card-fav-btn,
+body.is-mobile-device .card-mini-btn {
+  opacity: 1 !important;
+}
+
+/* Smooth momentum scroll on mobile */
+body.is-mobile-device .main-stage,
+body.is-mobile-device .collection-list,
+body.is-mobile-device .journal-pane,
+body.is-mobile-device .queue-list {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   MODE 1: PORTRAIT (竖屏模式 · 刷抖音 / 单手极简影院)
+   ========================================================================== */
+body.mode-portrait .topbar {
+  height: calc(52px + var(--sat));
+  padding: var(--sat) calc(10px + var(--sar)) 0 calc(10px + var(--sal));
+  gap: 6px;
+}
+body.mode-portrait .brand-zh,
+body.mode-portrait #btnOpenReels,
+body.mode-portrait #btnOpenWall,
+body.mode-portrait #btnOpenTournament,
+body.mode-portrait #btnOpenBlindbox,
+body.mode-portrait #btnToggleQueue,
+body.mode-portrait #btnLanQuick,
+body.mode-portrait #btnAmbientMode {
+  display: none !important;
+}
+body.mode-portrait .brand {
+  gap: 5px;
+  padding: 2px 0;
+}
+body.mode-portrait .brand-en {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+body.mode-portrait .topbar-center {
+  flex: 1;
+  min-width: 0;
+}
+body.mode-portrait .search-box {
+  height: 34px;
+  padding: 0 9px;
+}
+body.mode-portrait .search-icon {
+  font-size: 14px;
+  margin-right: 5px;
+}
+body.mode-portrait .search-box input {
+  font-size: 12px;
+}
+body.mode-portrait .topbar-left,
+body.mode-portrait .topbar-right {
+  gap: 4px;
+}
+body.mode-portrait .icon-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 14.5px;
+}
+
+/* Layout height accounts for topbar + bottom nav */
+body.mode-portrait .layout {
+  height: calc(100dvh - 52px - var(--sat));
+}
+
+/* Slide-over sidebar in portrait */
+body.mode-portrait .sidebar {
+  position: fixed;
+  top: calc(52px + var(--sat));
+  left: 0;
+  bottom: calc(var(--mbn-height) + var(--sab));
+  width: min(82vw, 300px);
+  z-index: 36;
+  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.72);
+  transform: translateX(0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+body.mode-portrait .layout.sidebar-collapsed .sidebar {
+  width: min(82vw, 300px);
+  padding: 14px 12px;
+  transform: translateX(-105%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.mode-portrait .main-stage {
+  padding: 10px 12px calc(var(--mbn-height) + var(--sab) + 22px);
+}
+
+/* Portrait Quick Shelf Pills */
+body.mode-portrait .mobile-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mq-pills {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.mq-pills::-webkit-scrollbar {
+  display: none;
+}
+.mq-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+  transition: all 0.16s;
+}
+.mq-pill.active {
+  background: linear-gradient(135deg, rgba(216, 179, 112, 0.26), rgba(201, 100, 66, 0.14));
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+.mq-filter-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  font-size: 15px;
+}
+.mq-filter-btn.active {
+  background: rgba(216, 179, 112, 0.22);
+  border-color: var(--gold);
+}
+
+/* Compact Hero Banner in Portrait */
+body.mode-portrait .hero-lounge {
+  padding: 14px 14px;
+  gap: 12px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+}
+body.mode-portrait .hero-kicker {
+  font-size: 9.5px;
+  margin-bottom: 3px;
+}
+body.mode-portrait .hero-title {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+body.mode-portrait .hero-stats {
+  font-size: 11.5px;
+}
+body.mode-portrait .hero-rituals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+body.mode-portrait .ritual-card {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 4px;
+  gap: 5px;
+  border-radius: 12px;
+}
+body.mode-portrait .ritual-icon {
+  font-size: 20px;
+  margin: 0;
+}
+body.mode-portrait .ritual-name {
+  font-size: 11.5px;
+  white-space: nowrap;
+  margin: 0;
+}
+body.mode-portrait .ritual-desc {
+  display: none;
+}
+
+/* Collapsible Stage Controls & Date Filter in Portrait */
+body.mode-portrait .stage-toolbar {
+  margin-bottom: 10px;
+  gap: 8px;
+}
+body.mode-portrait .stage-heading h2 {
+  font-size: 16.5px;
+}
+body.mode-portrait .stage-controls {
+  display: none;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+body.mode-portrait .stage-controls .toggle-pill {
+  display: none;
+}
+body.mode-portrait .date-filter-bar {
+  display: none;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+body.mode-portrait.portrait-filters-open .stage-controls {
+  display: flex;
+}
+body.mode-portrait.portrait-filters-open .date-filter-bar {
+  display: flex;
+}
+
+/* Portrait 2-Column Poster Wall */
+body.mode-portrait .video-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body.mode-portrait .video-grid.compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+body.mode-portrait .video-card {
+  border-radius: 13px;
+}
+/* Smart Aspect Ratio in Portrait: vertical phone videos use 3:4, horizontal use 4:3 (or user forced 3:4 / 16:9) */
+body.mode-portrait .video-card .card-media {
+  aspect-ratio: 4 / 5;
+}
+body.mode-portrait .video-card[data-aspect="landscape"] .card-media {
+  aspect-ratio: 4 / 3;
+}
+body.mode-portrait.aspect-3-4 .video-card .card-media {
+  aspect-ratio: 3 / 4 !important;
+}
+body.mode-portrait.aspect-16-9 .video-card .card-media {
+  aspect-ratio: 16 / 9 !important;
+}
+body.mode-portrait .card-body {
+  padding: 8px 9px 9px;
+}
+body.mode-portrait .card-title {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+body.mode-portrait .card-col-pill {
+  max-width: 112px;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+body.mode-portrait .card-meta-row {
+  font-size: 10.5px;
+}
+body.mode-portrait .card-placed-date {
+  display: none;
+}
+body.mode-portrait .card-mini-btn {
+  padding: 3px 7px;
+  font-size: 10.5px;
+}
+
+/* Creators 4-Panel Wall in Portrait */
+body.mode-portrait .creators-toolbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+body.mode-portrait .creators-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.mode-portrait .creators-controls .mini-search {
+  width: 100% !important;
+}
+body.mode-portrait .creators-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+/* Portrait Bottom Navigation Bar */
+body.mode-portrait .mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--mbn-height) + var(--sab));
+  padding: 4px 6px var(--sab);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  background: rgba(14, 12, 10, 0.94);
+  backdrop-filter: blur(22px);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+}
+.mbn-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 50px;
+  color: var(--text-muted);
+  transition: color 0.16s, transform 0.14s;
+}
+.mbn-item:active {
+  transform: scale(0.94);
+}
+.mbn-item.active {
+  color: var(--gold-bright);
+}
+.mbn-ico {
+  font-size: 19px;
+  line-height: 1.1;
+}
+.mbn-txt {
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.mbn-reels-center .mbn-reels-pill {
+  width: 44px;
+  height: 30px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #16110b;
+  background: linear-gradient(135deg, #f0cf8e 0%, #d8b370 55%, #b57b3d 100%);
+  box-shadow: 0 4px 16px rgba(216, 179, 112, 0.42);
+}
+.mbn-reels-center .mbn-txt {
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+.mbn-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 22px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #16110b;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Portrait Queue Drawer full-width friendly */
+body.mode-portrait .queue-drawer {
+  width: min(88vw, 360px);
+  padding-top: var(--sat);
+  padding-bottom: var(--sab);
+}
+
+/* Portrait Douyin-Style Fullscreen Reels */
+body.mode-portrait .reels-overlay {
+  height: 100dvh;
+}
+body.mode-portrait .reels-topbar {
+  top: 0;
+  padding: calc(10px + var(--sat)) 12px 8px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.68), transparent);
+}
+body.mode-portrait .reels-modes {
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: calc(100vw - 110px);
+  flex-wrap: nowrap;
+}
+body.mode-portrait .reels-modes::-webkit-scrollbar {
+  display: none;
+}
+body.mode-portrait .reels-modes .mode-pill {
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+body.mode-portrait .reels-stage {
+  padding: 0 !important;
+  inset: 0;
+  position: absolute;
+}
+body.mode-portrait #reelsVideo {
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  max-width: 100vw;
+  border-radius: 0;
+  object-fit: contain;
+  transition: transform 0.12s ease-out;
+}
+body.mode-portrait #reelsVideo.fill-cover {
+  object-fit: cover;
+}
+/* Hide desktop prev/next arrows in portrait Reels (use swipe) */
+body.mode-portrait #btnReelPrev,
+body.mode-portrait #btnReelNext,
+body.mode-portrait #btnReelFullscreen,
+body.mode-portrait #btnRcShow {
+  display: none !important;
+}
+body.mode-portrait .reels-side-actions {
+  right: 10px;
+  bottom: calc(118px + var(--sab));
+  top: auto;
+  transform: none;
+  gap: 10px;
+}
+body.mode-portrait .reel-act-btn {
+  width: 44px;
+  height: 44px;
+  background: rgba(14, 12, 10, 0.56);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+body.mode-portrait .reel-act-btn small {
+  font-size: 9.5px;
+}
+body.mode-portrait .reels-bottom-hud {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 66px calc(16px + var(--sab)) 14px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+}
+body.mode-portrait .reels-col-badge {
+  cursor: pointer;
+}
+body.mode-portrait .reels-title {
+  font-size: 15px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.mode-portrait .reels-progress-wrap {
+  height: 14px;
+  padding: 5px 0;
+  margin: 8px 0 4px;
+  background: transparent;
+}
+body.mode-portrait .reels-progress-wrap::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+}
+body.mode-portrait .reels-progress-fill {
+  position: relative;
+  height: 4px;
+  border-radius: 99px;
+}
+body.mode-portrait .reels-creator-card {
+  left: 12px;
+  right: 64px;
+  bottom: calc(114px + var(--sab));
+  width: auto;
+  padding: 11px 12px;
+  background: rgba(17, 14, 12, 0.92);
+  backdrop-filter: blur(16px);
+}
+
+/* Portrait Screening Room (Top Video + Bottom Journal) */
+body.mode-portrait #playerModal {
+  padding: 0;
+}
+body.mode-portrait .screening-room {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+body.mode-portrait .theater-pane {
+  padding-top: var(--sat);
+}
+body.mode-portrait .theater-topbar {
+  padding: 8px 10px;
+}
+body.mode-portrait .theater-title-bar {
+  max-width: 36vw;
+  font-size: 12.5px;
+}
+body.mode-portrait #btnPlayerRandomNext {
+  display: none;
+}
+body.mode-portrait .video-stage {
+  height: 36dvh;
+  min-height: 220px;
+  max-height: 46dvh;
+}
+body.mode-portrait .theater-controls {
+  padding: 8px 10px;
+  gap: 8px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+body.mode-portrait .theater-controls::-webkit-scrollbar {
+  display: none;
+}
+body.mode-portrait .theater-controls .control-group {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+body.mode-portrait .journal-pane {
+  padding: 14px 14px calc(22px + var(--sab));
+  overflow-y: auto;
+  border-left: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Portrait Tournament PK (Stacked Top vs Bottom) */
+body.mode-portrait .tournament-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: none;
+  padding: calc(14px + var(--sat)) 12px calc(18px + var(--sab));
+}
+body.mode-portrait .tour-arena-head .mini-muted {
+  display: none;
+}
+body.mode-portrait .vs-grid {
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+body.mode-portrait .vs-card {
+  padding: 10px;
+  gap: 7px;
+}
+body.mode-portrait .vs-media {
+  aspect-ratio: 16 / 9;
+  max-height: 24dvh;
+}
+body.mode-portrait .vs-divider {
+  margin: -14px 0;
+  z-index: 3;
+}
+body.mode-portrait .vs-divider span {
+  width: 36px;
+  height: 36px;
+  font-size: 12.5px;
+}
+body.mode-portrait .vs-title {
+  font-size: 14px;
+}
+body.mode-portrait .champ-card {
+  grid-template-columns: 1fr !important;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* Portrait Blindbox Ticket */
+body.mode-portrait .blindbox-dialog {
+  width: 94vw;
+  max-height: 92dvh;
+  padding: 16px 14px;
+  border-radius: 18px;
+}
+body.mode-portrait .blindbox-modes {
+  gap: 5px;
+}
+body.mode-portrait .blindbox-modes .mode-pill {
+  padding: 5px 9px;
+  font-size: 11.5px;
+}
+body.mode-portrait .ticket-poster-box {
+  aspect-ratio: 16 / 9;
+}
+
+/* Portrait Settings Modal */
+body.mode-portrait .settings-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: none;
+  padding-top: var(--sat);
+  padding-bottom: var(--sab);
+}
+
+/* Portrait Video Wall (2 columns stacked vertically) */
+body.mode-portrait .wall-shell {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  border: none;
+  padding-top: var(--sat);
+  padding-bottom: var(--sab);
+}
+body.mode-portrait .wall-grid.cols-2,
+body.mode-portrait .wall-grid.cols-3 {
+  grid-template-columns: 1fr !important;
+  grid-auto-rows: 220px;
+  overflow-y: auto;
+}
+body.mode-portrait .wall-tile-hud {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   MODE 2: LANDSCAPE (横屏模式 · 桌面级大视野双栏影院体验)
+   ========================================================================== */
+body.mode-landscape .mobile-bottom-nav,
+body.mode-landscape .mobile-quick-bar {
+  display: none !important;
+}
+
+/* Compact Desktop-Style Topbar in Landscape */
+body.mode-landscape .topbar {
+  height: 46px;
+  padding: 0 calc(10px + var(--sar)) 0 calc(10px + var(--sal));
+  gap: 8px;
+  overflow: hidden;
+}
+body.mode-landscape .brand-zh {
+  display: none;
+}
+body.mode-landscape .brand-en {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+body.mode-landscape .topbar-center {
+  flex: 1;
+  min-width: 110px;
+  max-width: 210px;
+}
+body.mode-landscape .search-box {
+  height: 31px;
+  padding: 0 9px;
+}
+body.mode-landscape .search-box input {
+  font-size: 12px;
+}
+body.mode-landscape .topbar-left,
+body.mode-landscape .topbar-right {
+  gap: 5px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+body.mode-landscape .topbar-right .btn-ghost,
+body.mode-landscape .topbar-right .btn-gold-glow {
+  padding: 5px 9px;
+  font-size: 11.5px;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 31px;
+}
+body.mode-landscape .topbar-right .hide-md {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  body.mode-landscape .topbar-right .hide-sm {
+    display: none !important;
+  }
+  body.mode-landscape #btnLanQuick,
+  body.mode-landscape #btnAmbientMode {
+    display: none !important;
+  }
+}
+body.mode-landscape .icon-btn {
+  width: 31px;
+  height: 31px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Desktop-Style Two-Column Workspace in Landscape */
+body.mode-landscape .layout {
+  height: calc(100dvh - 46px);
+}
+body.mode-landscape .sidebar {
+  position: relative;
+  top: 0;
+  bottom: 0;
+  width: 204px;
+  padding: 10px 8px 10px calc(8px + var(--sal));
+  gap: 10px;
+}
+body.mode-landscape .layout.sidebar-collapsed .sidebar {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-right: none;
+}
+body.mode-landscape .shelf-item {
+  padding: 5px 8px;
+  font-size: 12px;
+  gap: 7px;
+}
+body.mode-landscape .col-item {
+  padding: 5px 7px;
+}
+body.mode-landscape .col-name {
+  font-size: 12px;
+}
+body.mode-landscape .main-stage {
+  padding: 12px calc(16px + var(--sar)) 28px 16px;
+}
+
+/* Desktop-style compact Hero & Multi-column 16:9 Grid in Landscape */
+body.mode-landscape .hero-lounge {
+  padding: 14px 18px;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+body.mode-landscape .hero-title {
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+body.mode-landscape .hero-rituals {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+body.mode-landscape .ritual-card {
+  padding: 9px 10px;
+  gap: 8px;
+}
+body.mode-landscape .ritual-desc {
+  display: none;
+}
+body.mode-landscape .stage-toolbar {
+  margin-bottom: 10px;
+}
+body.mode-landscape .stage-heading h2 {
+  font-size: 16.5px;
+}
+body.mode-landscape .date-filter-bar {
+  padding: 6px 10px;
+  margin-bottom: 12px;
+}
+body.mode-landscape .video-grid {
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)) !important;
+  gap: 12px !important;
+}
+body.mode-landscape .video-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)) !important;
+  gap: 9px !important;
+}
+body.mode-landscape .video-card .card-media {
+  aspect-ratio: 16 / 9;
+}
+body.mode-landscape .card-body {
+  padding: 7px 9px 8px;
+}
+body.mode-landscape .card-title {
+  font-size: 12.5px;
+}
+
+/* Desktop-Style Side-by-Side Screening Room in Landscape! */
+body.mode-landscape #playerModal {
+  padding: 0;
+}
+body.mode-landscape .screening-room {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  grid-template-columns: 1.55fr 1fr !important;
+  grid-template-rows: 1fr !important;
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+}
+body.mode-landscape .screening-room.journal-collapsed {
+  grid-template-columns: 1fr 0fr !important;
+}
+body.mode-landscape .screening-room.journal-collapsed .journal-pane {
+  display: none;
+}
+body.mode-landscape .theater-topbar {
+  padding: 6px 10px;
+}
+body.mode-landscape .theater-controls {
+  padding: 6px 10px;
+  gap: 6px;
+}
+body.mode-landscape .journal-pane {
+  padding: 10px 12px;
+  border-left: 1px solid var(--border-subtle);
+  border-top: none;
+  overflow-y: auto;
+}
+body.mode-landscape .journal-title {
+  font-size: 15px;
+}
+body.mode-landscape .journal-textarea {
+  min-height: 76px;
+}
+
+/* Desktop-Style Side-by-Side Tournament PK in Landscape */
+body.mode-landscape .tournament-dialog {
+  width: 96vw;
+  max-height: 95dvh;
+  padding: 12px 16px 14px;
+}
+body.mode-landscape .vs-grid {
+  grid-template-columns: 1fr 44px 1fr !important;
+  gap: 10px !important;
+}
+body.mode-landscape .vs-card {
+  padding: 9px;
+  gap: 6px;
+}
+body.mode-landscape .vs-media {
+  max-height: 44dvh;
+}
+body.mode-landscape .vs-title {
+  font-size: 14px;
+}
+body.mode-landscape .champ-card {
+  grid-template-columns: 1.1fr 1fr !important;
+  padding: 12px;
+  gap: 14px;
+}
+
+/* Desktop-Style Multi-Screen Video Wall in Landscape */
+body.mode-landscape .wall-shell {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+}
+body.mode-landscape .wall-topbar {
+  padding: 6px 12px;
+}
+body.mode-landscape .wall-grid.cols-2 {
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+}
+body.mode-landscape .wall-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+}
+
+/* Landscape Reels: Desktop-style with floating creator card + compact action bar */
+body.mode-landscape .reels-overlay {
+  height: 100dvh;
+}
+body.mode-landscape .reels-creator-card {
+  left: calc(14px + var(--sal));
+  bottom: 84px;
+  width: 248px;
+  padding: 10px 12px;
+}
+body.mode-landscape .reels-side-actions {
+  right: calc(12px + var(--sar));
+  gap: 5px;
+}
+body.mode-landscape .reel-act-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+body.mode-landscape .reel-act-btn small {
+  display: none;
+}
+
+/* Landscape Blindbox compact fit */
+body.mode-landscape .blindbox-dialog {
+  width: min(680px, 92vw);
+  max-height: 94dvh;
+  padding: 12px 16px;
+}
+body.mode-landscape .cinema-ticket {
+  display: grid;
+  grid-template-columns: 1.2fr auto 0.9fr;
+  align-items: stretch;
+}
+body.mode-landscape .ticket-perforation {
+  flex-direction: column;
+  width: 24px;
+  padding: 8px 0;
+}
+body.mode-landscape .perf-line {
+  width: 1px;
+  height: 100%;
+  border-top: none;
+  border-left: 1.5px dashed rgba(216, 179, 112, 0.35);
+}
+body.mode-landscape .perf-scissor {
+  writing-mode: vertical-rl;
+  font-size: 10px;
+}
+body.mode-landscape .ticket-poster-box {
+  max-height: 36dvh;
+}

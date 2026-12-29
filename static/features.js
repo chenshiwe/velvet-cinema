@@ -845,6 +845,9 @@
     });
 
     $("reelsStage").addEventListener("click", () => {
+      if (window.VelvetMobileReelsTouch && window._vcLastTouchHandledAt && Date.now() - window._vcLastTouchHandledAt < 450) {
+        return;
+      }
       if (reelsVideo.paused) {
         reelsVideo.play().catch(() => {});
         $("reelsPauseBadge").classList.add("hidden");
@@ -879,9 +882,11 @@
 
     let touchStartY = 0;
     $("reelsStage").addEventListener("touchstart", (e) => {
+      if (window.VelvetMobileReelsTouch) return;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
     $("reelsStage").addEventListener("touchend", (e) => {
+      if (window.VelvetMobileReelsTouch) return;
       const dy = touchStartY - e.changedTouches[0].clientY;
       if (Math.abs(dy) > 55) {
         if (dy > 0) playReelAt(reels.index + 1);
@@ -1574,6 +1579,32 @@
         applyEnhancer();
       }
     });
+
+    // Expose V2 feature controllers for mobile.js & Android Back button handling
+    window.VelvetFeatures = {
+      openReels,
+      closeReels,
+      showCreatorsWall,
+      isCreatorsWallActive: () => creatorsWallActive,
+      openVideoWall,
+      closeVideoWall,
+      openTournament,
+      closeTournament,
+      isReelsOpen: () => reels.open,
+      isWallOpen: () => wall.open,
+      isTournamentOpen: () => tour.open,
+      getReelsState: () => reels,
+      playReelAt,
+      reelToggleFav,
+      toggleReelFit,
+      setCreatorCardHidden: (hidden) => {
+        rcHidden = !!hidden;
+        localStorage.setItem("vc_rc_hidden", rcHidden ? "1" : "0");
+        applyCreatorCardPrefs();
+      },
+      isCreatorCardHidden: () => rcHidden,
+      closeDeleteModal,
+    };
 
     // Initial LAN status sync
     loadLanStatus();
